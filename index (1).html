@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefenen: Kommagetallen</title>
+<style>
+:root{--c1:#f4a62a;--c2:#3a7bd5;--c3:#e0598b;--ok:#2e9e5b;--no:#d9473f;--bg:#f6f3ee;--ink:#23303f;--soft:#e8e2d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;font-size:20px;line-height:1.45}
+#app{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:2rem;margin:.2em 0 .1em}
+.sub{color:#5a6573;margin:0 0 1em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{background:#fff;border:3px solid var(--soft);border-radius:18px;padding:14px 16px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .1s,border-color .1s}
+.tile:hover{transform:translateY(-2px);border-color:var(--c1)}
+.tile .nr{display:inline-block;background:var(--c1);color:#fff;font-weight:700;border-radius:10px;padding:0 10px;font-size:.8rem;align-self:flex-start}
+.tile.all .nr{background:var(--c3)}
+.tile .t{font-weight:700;font-size:1.05rem}
+.tile .s{font-size:.8rem;color:#5a6573}
+.tile .best{font-size:.8rem;color:var(--ok);font-weight:700;min-height:1.2em}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{background:#fff;border:2px solid var(--soft);border-radius:12px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.top h2{margin:0;font-size:1.3rem}
+details.uitleg{background:#fff8e8;border:2px solid #f3d9a4;border-radius:14px;padding:8px 16px;margin:14px 0}
+details.uitleg summary{cursor:pointer;font-weight:700}
+details.uitleg ol,details.uitleg ul{margin:.4em 0;padding-left:1.3em}
+.progress{display:flex;gap:6px;margin:12px 0}
+.progress span{flex:1;height:12px;border-radius:6px;background:var(--soft)}
+.progress span.cur{background:#c9d8ef}
+.progress span.ok{background:var(--ok)}
+.progress span.no{background:var(--no)}
+.card{background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 3px 0 var(--soft)}
+.qnr{font-size:.8rem;color:#7a8490;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.prompt{font-size:1.15rem;font-weight:700;margin:.3em 0 .6em}
+.visual{text-align:center;margin:8px 0 14px}
+.viz{max-width:100%;height:auto}
+.center{text-align:center;margin:10px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-weight:700}
+.fr>span:first-child{border-bottom:2.5px solid currentColor;padding:0 .18em 1px}
+.fr>span:last-child{padding:1px .18em 0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+.opts.three{grid-template-columns:repeat(3,1fr);max-width:420px;margin:6px auto 0}
+.opt{font:inherit;font-size:1.3rem;background:#f2f6fc;border:3px solid #cfdcef;border-radius:16px;padding:14px 10px;cursor:pointer;color:var(--ink);min-height:74px}
+.opt:hover:not(:disabled){border-color:var(--c2)}
+.opt.sym{font-size:2rem;font-weight:700}
+.opt.good{background:#dff3e6;border-color:var(--ok)}
+.opt.bad{background:#fbe1df;border-color:var(--no)}
+.opt:disabled{cursor:default}
+.big{font-size:1.6rem;text-align:center;margin:10px 0}
+.cmpline{font-size:2rem;display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 14px}
+.slot{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border:3px dashed #b8c4d4;border-radius:14px;font-weight:700}
+.slot.good{border:3px solid var(--ok);background:#dff3e6}
+.slot.bad{border:3px solid var(--no);background:#fbe1df}
+.seg{fill:#fff;cursor:pointer;transition:fill .1s}
+.seg.on{fill:var(--c1)}
+.tick{fill:transparent;cursor:pointer}
+.tick:hover{fill:rgba(58,123,213,.18)}
+.tick.good{fill:rgba(46,158,91,.4)}
+.tick.bad{fill:rgba(217,71,63,.4)}
+.btn{font:inherit;font-weight:700;background:var(--c2);color:#fff;border:none;border-radius:14px;padding:12px 22px;cursor:pointer;margin:4px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--c2);border:2px solid var(--c2)}
+.btn.next{background:var(--c1);font-size:1.1rem}
+.pool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:84px}
+.cardb{font:inherit;font-size:1.3rem;background:#f2f6fc;border:3px solid #cfdcef;border-radius:14px;padding:10px 16px;cursor:pointer;color:var(--ink);min-width:74px;min-height:74px}
+.cardb.hidden{visibility:hidden}
+.slots{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0;flex-wrap:wrap}
+.oslot{display:inline-flex;align-items:center;justify-content:center;min-width:80px;min-height:80px;border:3px dashed #b8c4d4;border-radius:14px;font-size:1.3rem;cursor:pointer;background:#fafbfd}
+.oslot.good{border:3px solid var(--ok);background:#dff3e6}
+.oslot.bad{border:3px solid var(--no);background:#fbe1df}
+.sgn{font-size:1.8rem;font-weight:700}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;max-width:560px;margin:0 auto}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.cardb.sel{border-color:var(--c2);background:#dbe7fa}
+.cardb.good{border-color:var(--ok);background:#dff3e6;cursor:default}
+.cardb.bad{border-color:var(--no);background:#fbe1df}
+.hint{font-size:.85rem;color:#6b7480;text-align:center}
+.hgrid{display:inline-grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#334;padding:2px;border-radius:6px;width:min(360px,100%)}
+.hgrid span{aspect-ratio:1;background:#fff;cursor:pointer}
+.hgrid span.on{background:var(--c1)}
+.groups{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.grp{display:flex;flex-wrap:wrap;gap:5px;border:2px dashed #b8c4d4;border-radius:12px;padding:7px;max-width:120px;justify-content:center}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #334;background:#fff}
+.dot.on{background:var(--c1)}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px}
+.fb.ok{background:#dff3e6;border:2px solid #a9dcbc}
+.fb.no{background:#fdf0e3;border:2px solid #f3cfa4}
+.fb .ex{margin-top:8px;font-size:.95rem}
+.fb .ex .viz{margin:6px 0}
+.nextrow{text-align:right;margin-top:12px}
+.end{text-align:center}
+.stars{font-size:3.4rem;letter-spacing:.1em;margin:.2em 0}
+.stars .off{color:#d8d2c6}
+.stars .on{color:var(--c1)}
+.score{font-size:1.5rem;font-weight:700}
+@media (max-width:560px){body{font-size:18px}.opts{grid-template-columns:1fr 1fr}.match{gap:10px 16px}.cmpline{font-size:1.6rem}}
+
+:root{--c1:#3fa7a0;--c2:#e2783a}
+.tile .nr{background:#3fa7a0}.tile.herh .nr{background:#e2783a}.tile.all .nr{background:#8a5bc4}
+.tile:hover{border-color:#3fa7a0}
+.grp-t{margin:22px 0 8px;font-size:1.05rem;color:#5a6573;text-transform:uppercase;letter-spacing:.06em}
+.btn.next{background:#e2783a}.btn{background:#2f6fb5}
+.opts.one{grid-template-columns:1fr}
+.hgrid.static{width:min(220px,100%)}.hgrid.static span{cursor:default}
+table.th,table.conv{border-collapse:collapse;margin:8px 0;font-size:1rem}
+table.th td,table.th th,table.conv td,table.conv th{border:1.5px solid #9aa6b5;padding:3px 10px;text-align:center;min-width:28px}
+table.th th,table.conv th{background:#eef2f7}
+table.th td:first-child{border:none;text-align:right;font-weight:700;padding-right:12px}
+table.conv .hl{background:#fde3cf;font-weight:700}
+.steps{font-family:"Trebuchet MS",sans-serif;background:#fff;border-radius:10px;padding:8px 12px;display:inline-block;margin:6px 0;line-height:1.7}
+.steps .ind{padding-left:4.2em}
+b.bold{color:#e2783a;font-size:1.15em;text-decoration:underline}
+.purse{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:4px 0}
+.coin{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:700;font-size:.72rem;width:44px;height:44px;border:2px solid #7a5a1d;white-space:nowrap}
+.coin.cu{background:#d9925b;width:36px;height:36px;border-color:#8b4f22}
+.coin.au{background:#f0cd5c;border-color:#a3841c}
+.coin.ce{background:radial-gradient(circle,#f0cd5c 52%,#c9cfd6 53%);width:50px;height:50px;border-color:#7d8590}
+.note{display:inline-flex;align-items:center;justify-content:center;width:74px;height:40px;border-radius:5px;font-weight:700;font-size:.85rem;border:2px solid #555;color:#222}
+.note.n500{background:#d4d4cf}.note.n1000{background:#f0a59b}.note.n2000{background:#9fc0ec}.note.n5000{background:#f5c07a}
+.palette{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;background:#f2f6fc;border-radius:14px;padding:10px}
+.mbtn{background:none;border:none;padding:2px;cursor:pointer}
+.mbtn:active{transform:scale(.94)}
+.traylbl{font-weight:700;margin-top:12px}
+.tray{min-height:70px;border:3px dashed #b8c4d4;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;background:#fffdf7}
+.bon{font-family:"Courier New",monospace;background:#fff;border:1px solid #ccc;box-shadow:2px 2px 0 #ddd;display:inline-block;padding:10px 16px;min-width:230px;text-align:left;font-size:.95rem}
+.bon b{display:block;text-align:center;margin-bottom:6px}.bon div{display:flex;justify-content:space-between;gap:20px}.bon hr{border:none;border-top:1px dashed #888}.bon small{display:block;text-align:center;margin-top:6px}
+.etiket{display:inline-flex;flex-direction:column;align-items:center;background:#fff8e8;border:2px solid #e2783a;border-radius:12px;padding:8px 20px;font-size:1.4rem}
+.etiket small{font-size:.8rem;color:#7a5a3a}
+.star{color:#e2783a}
+.cmpline span:first-child,.cmpline span:last-child{white-space:nowrap}
+table.gt{border-collapse:collapse;margin:8px 0;font-size:1.05rem}
+table.gt th{background:#9db52a;color:#fff;font-weight:600;border:2px solid #222;padding:4px 12px;min-width:34px}
+table.gt td{border:2px solid #222;padding:4px 12px;text-align:center;background:#fff;min-width:34px;height:30px}
+table.gt .sep{border-left:5px solid #111}
+table.gt th.lab,table.gt td.lab{background:none;border:none;color:#23303f;text-align:right;font-weight:700;padding-right:12px}
+table.gt th.lees{background:#e2783a}
+table.gt td.leesc{background:#fde3cf;font-weight:700}
+table.gt.conv2 td{min-width:42px}
+table.gt td.komma{border-right:5px solid #111}
+table.gt td.van{box-shadow:inset 0 -4px 0 #2f6fb5}
+.legend{font-size:.85rem;color:#5a6573}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- hulpjes ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const SYM={'<':'&lt;','=':'=','>':'&gt;'};
+const cmpSym=(x,y)=>Math.abs(x-y)<1e-9?'=':(x<y?'<':'>');
+const pad2=n=>String(n).padStart(2,'0');
+/* kommagetal uit honderdsten (geheel getal) */
+const K=h=>{h=Math.round(h);const w=Math.floor(h/100),r=h%100;return r===0?`${w}`:(r%10===0?`${w},${r/10}`:`${w},${pad2(r)}`);};
+/* geldbedrag uit centen */
+const E=c=>`€ ${Math.floor(c/100)},${pad2(c%100)}`;
+/* algemeen getal (maten) met spatie bij duizendtallen */
+function N(x){x=Math.round(x*1000)/1000;let [i,d]=String(x).split('.');if(i.length>=4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return d?`${i},${d}`:i;}
+function MC(o){const opts=[o.correct];for(const w of o.wrong){if(opts.length>=4)break;if(w!=null&&w!==''&&!opts.includes(w))opts.push(w);}const sh=o.noShuffle?opts:shuffle(opts);return {kind:'mc',prompt:o.prompt,visual:o.visual||'',options:sh,correct:sh.indexOf(o.correct),explain:o.explain||''};}
+function hOpts(c,cands,fmt=K){const cs=fmt(c),out=[];const add=x=>{if(typeof x==='string'){if(x!==cs&&!out.includes(x))out.push(x);return;}if(!Number.isFinite(x)||x<0||Math.round(x)!==x)return;const s=fmt(x);if(s!==cs&&!out.includes(s))out.push(s);};
+  shuffle(cands).forEach(add);let g=0;while(out.length<3&&g++<300)add(c+pick([1,-1,10,-10,100,-100,2,-2,20,-20]));return {correct:cs,wrong:out.slice(0,3)};}
+function sOpts(c,cands,filler){const out=[];const add=x=>{if(x&&x!==c&&!out.includes(x))out.push(x);};shuffle(cands).forEach(add);let g=0;while(out.length<3&&filler&&g++<300)add(filler());return {correct:c,wrong:out.slice(0,3)};}
+const JF=(ok,stmt,ex)=>MC({prompt:'Is dit juist of fout?',visual:`<div class="big">${stmt}</div>`,correct:ok?'juist ✔':'fout ✘',wrong:[ok?'fout ✘':'juist ✔'],noShuffle:true,explain:ex});
+
+/* ---------- tekeningen ---------- */
+function strook(d,n,o={}){const W=o.w||Math.min(440,Math.max(200,d*44)),H=40;let s=`<svg class="viz" viewBox="-3 -3 ${W+6} ${H+6}" width="${W}">`;
+  for(let i=0;i<d;i++){const sw=W/d;s+=`<rect ${o.click?`class="seg" data-i="${i}"`:`fill="${i<n?'var(--c1)':'#fff'}"`} x="${i*sw}" y="0" width="${sw}" height="${H}" stroke="#334" stroke-width="2.5"/>`;}
+  return s+'</svg>';}
+function stroken(t){/* t tienden, meerdere stroken van 10 */let h='';const n=Math.max(1,Math.ceil(t/10));for(let i=0;i<n;i++)h+=`<div>${strook(10,Math.min(10,t-i*10),{w:360})}</div>`;return h;}
+function veld(n){let h='<div class="hgrid static">';for(let i=0;i<100;i++)h+=`<span class="${i<n?'on':''}"></span>`;return h+'</div>';}
+function axisK(start,step,n,o={}){const W=620,pad=34,L=W-2*pad,st=L/n;const lab=i=>o.labels?o.labels.includes(i):(i===0||i===n||(n%2===0&&i===n/2&&o.mid!==false));
+  let s=`<svg class="viz" viewBox="0 0 ${W} 92" width="${W}"><line x1="${pad}" y1="52" x2="${W-pad}" y2="52" stroke="#334" stroke-width="3"/>`;
+  for(let i=0;i<=n;i++){const x=pad+i*st,big=lab(i);s+=`<line x1="${x}" y1="${big?36:43}" x2="${x}" y2="${big?68:61}" stroke="#334" stroke-width="${big?3.5:2}"/>`;
+    if(big)s+=`<text x="${x}" y="88" text-anchor="middle" font-size="18" font-weight="700" fill="#23303f">${K(start+i*step)}</text>`;
+    if(o.click&&!big)s+=`<rect class="tick" data-i="${i}" x="${x-st/2+1}" y="18" width="${st-2}" height="56" rx="6"/>`;}
+  if(o.arrow!=null){const x=pad+o.arrow*st;s+=`<path d="M${x},38 l-10,-18 h20 z" fill="var(--c2)"/>`;if(o.letter)s+=`<text x="${x}" y="14" text-anchor="middle" font-size="14" font-weight="700" fill="var(--c2)">${o.letter}</text>`;}
+  return s+'</svg>';}
+const GCOLS=[['H',10000],['T',1000],['E',100],['t',10],['h',1]];
+function thTable(rows){/* rows: [label, h] — getallentabel zoals op de hulpkaart */const mx=Math.max(...rows.map(r=>r[1]));const st=mx>=10000?0:mx>=1000?1:2;const cols=GCOLS.slice(st);
+  let s='<table class="gt"><tr><th class="lab"></th>'+cols.map(c=>`<th class="${c[0]==='t'?'sep':''}">${c[0]}</th>`).join('')+'</tr>';
+  for(const [lab,h] of rows)s+=`<tr><td class="lab">${lab}</td>`+cols.map((c,ci)=>{const d=Math.floor(h/c[1])%10;const lead=ci<cols.length&&c[1]>100&&h<c[1];return `<td class="${c[0]==='t'?'sep':''}">${lead?'':d}</td>`;}).join('')+'</tr>';
+  return s+'</table>';}
+function getalTabel(h,readAt,forceH){/* zoals de hulpkaart: H T E | t h, gemarkeerd tot en met kolom readAt */const cols=GCOLS;const ri=cols.findIndex(c=>c[0]===readAt);
+  const lead=h>=10000?0:h>=1000?1:h>=100?2:2;const showH=h%10!==0||readAt==='h'||forceH;
+  let s='<table class="gt"><tr>'+cols.map((c,ci)=>`<th class="${c[0]==='t'?'sep':''} ${ci===ri?'lees':''}">${c[0]}</th>`).join('')+'</tr><tr>'+cols.map((c,ci)=>{const empty=ci<lead||(c[0]==='h'&&!showH);return `<td class="${c[0]==='t'?'sep':''} ${ci<=ri&&!empty?'leesc':''}">${empty?'':Math.floor(h/c[1])%10}</td>`;}).join('')+'</tr></table>';return s;}
+const leesAf=(h,u)=>Math.floor(h/{E:100,t:10,h:1}[u]);
+
+/* ---------- geld ---------- */
+const DEN=[2000,1000,500,200,100,50,20,10,5,2,1];
+function moneyHTML(d){if(d>=500)return `<span class="note n${d}">€ ${d/100}</span>`;if(d>=100)return `<span class="coin ce">${d/100} €</span>`;return `<span class="coin ${d<10?'cu':'au'}">${d} c</span>`;}
+const greedy=c=>{const o=[];for(const d of DEN)while(c>=d){o.push(d);c-=d;}return o;};
+const purse=list=>`<div class="purse">${list.slice().sort((a,b)=>b-a).map(moneyHTML).join('')}</div>`;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+
+/* ---------- maten ---------- */
+const MATEN={
+  lengte:{cols:[['km',1e6],['100 m',1e5],['10 m',1e4],['m',1000],['dm',100],['cm',10],['mm',1]],units:['km','m','dm','cm','mm']},
+  inhoud:{cols:[['l',1000],['dl',100],['cl',10],['ml',1]],units:['l','dl','cl','ml']},
+  gewicht:{cols:[['kg',1000],['100 g',100],['10 g',10],['g',1]],units:['kg','g']}};
+const fac=(q,u)=>MATEN[q].cols.find(c=>c[0]===u)[1];
+function convRow(q,base,from,to){const cols=MATEN[q].cols;const iF=cols.findIndex(c=>c[0]===from),iT=cols.findIndex(c=>c[0]===to);
+  let iS=Math.max(iF,iT);while(iS<cols.length-1&&base%cols[iS][1]!==0)iS++;/* kleinste kolom met een cijfer */
+  let digits=String(Math.round(base/cols[iS][1]));const need=iS-Math.min(iF,iT)+1;while(digits.length<need)digits='0'+digits;
+  const cells=cols.map(()=>'');let d=digits;for(let j=iS;j>=0&&d.length;j--){if(j===0||j===iS-digits.length+1){cells[j]=d;d='';}else{cells[j]=d.slice(-1);d=d.slice(0,-1);}}
+  return {cells,iF,iT,iS};}
+function convTable(q,base,from,to,rows){/* rows: extra rijen [{base,from}] */const cols=MATEN[q].cols;const list=rows||[{base,from}];const iT=cols.findIndex(c=>c[0]===to);
+  let s='<table class="gt conv2"><tr>'+cols.map((c,ci)=>`<th class="${ci===iT?'lees':''}">${c[0]}</th>`).join('')+'</tr>';
+  for(const r of list){const {cells,iF}=convRow(q,r.base,r.from,to);const first=cells.findIndex(c=>c!=='');
+    s+='<tr>'+cells.map((c,ci)=>`<td class="${ci>=first&&ci<=iT&&c!==''?'leesc':''} ${ci===iT&&cells.slice(iT+1).some(x=>x!=='')?'komma':''} ${ci===iF?'van':''}">${c}</td>`).join('')+'</tr>';}
+  return s+'</table>';}
+
+/* =================== LES 1: tienden =================== */
+function g1a(){const t=rnd(1,29);if(t%10===0)return g1a();const o=hOpts(t*10,[t,t*100,(t%10)*10,t*10+100,t*10-100,(t%10)*100+Math.floor(t/10)*10]);
+  return MC({prompt:'Elke strook is 1 geheel. Welk kommagetal is gekleurd?',visual:stroken(t),...o,explain:`Elke strook is verdeeld in 10 gelijke delen: 1 deel = 1 tiende = 0,1.<br>Er ${Math.floor(t/10)===1?'is 1 volle strook':`zijn ${Math.floor(t/10)} volle stroken`} (gehelen) en ${t%10} ${t%10===1?'tiende':'tienden'} gekleurd → <b>${K(t*10)}</b>.`});}
+function g1b(){const n=rnd(1,9);return {kind:'color',d:10,n,prompt:`Kleur <b>${K(n*10)}</b> in de strook.`,explain:`${K(n*10)} = ${n} ${n===1?'tiende':'tienden'}. De strook is in 10 gelijke delen verdeeld. Kleur er ${n}.`};}
+function g1c(){const v=pick(['breuk','tienden','Et']);let t,txt;
+  if(v==='breuk'){t=rnd(1,9);txt=F(t,10);}else if(v==='tienden'){t=rnd(10,60);txt=`${t} tienden`;}else{t=rnd(11,99);if(t%10===0)t++;txt=`${Math.floor(t/10)} E ${t%10} t`;}
+  const o=hOpts(t*10,[t,t*100,(t%10)*10+Math.floor(t/10)*100+1000,t*10+100,`0,${t}`,t%10?(t%10)*100+Math.floor(t/10)*10:t]);
+  return MC({prompt:`Schrijf als kommagetal: <b>${txt}</b>`,...o,explain:`10 tienden = 1 geheel. ${v==='tienden'?`Zet ${t} in de getallentabel zodat het laatste cijfer bij de <b>t</b> staat:${getalTabel(t*10,'t')}`:`${txt} = ${Math.floor(t/10)} ${Math.floor(t/10)===1?'geheel':'gehelen'} en ${t%10} tienden.${getalTabel(t*10,null)}`}De komma staat tussen de E en de t: <b>${K(t*10)}</b>.`});}
+function g1d(){const t=rnd(12,60);if(t%10===0)return g1d();const h=t*10;
+  return MC({prompt:`Hoeveel tienden is <b>${K(h)}</b>?`,correct:String(t),wrong:[String(t%10),String(t*10),String(t+10)],explain:`Vul ${K(h)} in de getallentabel:${getalTabel(h,'t')}Kijk tot en met de <b>t</b> (tienden). Daar lees je <b>${t}</b>.<br>Dus ${K(h)} = <b>${t} tienden</b>.`});}
+function g1e(){const kind=rnd(0,3);let ok,stmt,ex;const t=rnd(1,9),w=rnd(1,5);
+  if(kind===0){ok=Math.random()<.5;stmt=`${K(t*10)} = ${ok?t:t*10} tienden`;ex=`${K(t*10)} = ${t} tienden.`;}
+  else if(kind===1){ok=Math.random()<.5;stmt=`${t} tienden = ${ok?K(t*10):'0,0'+t}`;ex=`${t} tienden = ${K(t*10)}. Let op: 0,0${t} is ${t} honderdsten.`;}
+  else if(kind===2){const n=w*10+t;ok=Math.random()<.5;stmt=`${n} tienden = ${ok?K(n*10):t+','+w}`;ex=`${n} tienden = ${w} gehelen en ${t} tienden = ${K(n*10)}.`;}
+  else{ok=Math.random()<.5;stmt=`10 tienden = ${ok?'1':'0,10'}`;ex='10 tienden = 1 geheel = 1. Na 0,9 komt 1, niet 0,10!';}
+  return JF(ok,stmt,ex);}
+function g1f(){const t=rnd(1,39);if(t%10===0)return g1f();const v=pick([0,1,2,3]);let q,ans;
+  if(v===0){q=`Ik heb ${Math.floor(t/10)} gehelen en ${t%10} tienden.`;ans=t*10;}else if(v===1){q=`Ik ben 1 tiende meer dan ${K(t*10)}.`;ans=t*10+10;}
+  else if(v===2){q=`Ik ben ${t} tienden.`;ans=t*10;}else{q=`Ik ben 1 tiende minder dan ${K(t*10+10)}.`;ans=t*10;}
+  const o=hOpts(ans,[ans+10,ans-10,ans+100,ans/10,`${t%10},${Math.floor(t/10)}`]);return MC({prompt:`Ra ra ra … wie ben ik? ${q}`,...o,explain:`Het antwoord is <b>${K(ans)}</b>. Denk aan: 10 tienden = 1 geheel.`});}
+function g1g(){const ts=shuffle([1,2,3,4,5,6,7,8,9]).slice(0,4);const pairs=ts.map((t,i)=>{const r=pick(['b','w','w2']);return [r==='b'?F(t,10):(r==='w'?`${t} tienden`:`${t} t`),K(t*10)];});
+  return {kind:'match',pairs,prompt:'Verbind wat bij elkaar hoort.',explain:`Bijvoorbeeld: ${F(7,10)} = 7 tienden = 0,7.`};}
+
+/* =================== LES 2: honderdsten =================== */
+function g2a(){const n=rnd(3,97);if(n%10===0)return g2a();const o=hOpts(n,[n*10>999?n+1:n*10,(n%10)*10+Math.floor(n/10),n+10,n-10,n/10]);
+  return MC({prompt:'Het honderdveld is 1 geheel. Welk kommagetal is gekleurd?',visual:veld(n),...o,explain:`1 vakje = 1 honderdste = 0,01. Er zijn ${n} vakjes gekleurd: ${F(n,100)} = <b>${K(n)}</b>.<br>(${Math.floor(n/10)} volle rijen = ${Math.floor(n/10)} t, en ${n%10} losse vakjes = ${n%10} h)`});}
+function g2b(){const v=pick(['h','breuk','Eth','th']);let h,txt;
+  if(v==='h'){h=rnd(1,99);txt=`${h} honderdste${h===1?'':'n'}`;}else if(v==='breuk'){h=pick([rnd(1,9),rnd(11,99),rnd(101,250)]);txt=F(h,100);}
+  else if(v==='Eth'){const e=rnd(0,9),t=rnd(0,9),hh=rnd(1,9);h=e*100+t*10+hh;txt=[e?`${e} E`:'',t?`${t} t`:'',`${hh} h`].filter(Boolean).join(' ');}
+  else{const t=rnd(1,9),hh=rnd(1,9);h=t*10+hh;txt=`${t} ${t===1?'tiende':'tienden'} ${hh} ${hh===1?'honderdste':'honderdsten'}`;}
+  const o=hOpts(h,[h*10,h<10?h*10:h+1,h+10,h-9,h%100<10?h+90:h-90]);
+  return MC({prompt:`Schrijf als kommagetal: <b>${txt}</b>`,...o,explain:`Na de komma: eerst de tienden, dan de honderdsten.${thTable([[txt,h]])}Dus <b>${K(h)}</b>.${h%100<10&&h%10?` Let op: ${K(h)} heeft 0 tienden!`:''}`});}
+function g2c(){const n=rnd(5,95);return {kind:'grid',count:n,prompt:`Kleur <b>${K(n)}</b> in het honderdveld.`,explain:`${K(n)} = ${F(n,100)} = ${n} honderdsten. Kleur dus <b>${n}</b> vakjes.`};}
+function g2d(){let h=rnd(1,2999);if(h%10===0)h+=3;const pl=pick(['t','h']);const digs={t:Math.floor((h%100)/10),h:h%10};const c=String(digs[pl]);
+  const o=sOpts(c,[String(digs[pl==='t'?'h':'t']),String(Math.floor(h/100)%10),String(Math.floor(h/1000)),String((digs[pl]+1)%10)],()=>String(rnd(0,9)));
+  return MC({prompt:`Welk cijfer staat op de plaats van de <b>${pl==='t'?'tienden':'honderdsten'}</b> in ${K(h)}?`,...o,noShuffle:false,explain:`${thTable([[K(h),h]])}Na de komma: eerst de tienden (${digs.t}), dan de honderdsten (${digs.h}).`});}
+function g2e(){const v=pick(['tnaarh','hnaart','Enaarh']);let q,a,ex;
+  if(v==='tnaarh'){const t=rnd(1,9);q=`${K(t*10)} = ? h`;a=t*10;ex=`Vul ${K(t*10)} in de getallentabel. Is de h leeg? Schrijf er een 0.${getalTabel(t*10,'h')}Kijk tot en met de <b>h</b>: daar lees je <b>${a}</b>. Dus ${K(t*10)} = <b>${a} h</b>.`;}
+  else if(v==='hnaart'){const t=rnd(1,9);q=`${t*10} h = ? t`;a=t;ex=`Zet ${t*10} h in de getallentabel zodat het laatste cijfer bij de <b>h</b> staat:${getalTabel(t*10,'t',true)}Kijk nu tot en met de <b>t</b>: daar lees je <b>${t}</b>. Dus ${t*10} h = <b>${t} t</b>.`;}
+  else{const h=pick([100,rnd(101,350)]);q=`${K(h)} = ? h`;a=h;ex=`Vul ${K(h)} in de getallentabel:${getalTabel(h,'h')}Kijk tot en met de <b>h</b>: daar lees je <b>${h}</b>. Dus ${K(h)} = <b>${h} h</b>.`;}
+  const o=hOpts(a,[a*10,Math.round(a/10)||a+2,a+10,a*100]);o.correct=String(a);o.wrong=o.wrong.map(x=>x.replace(',',''));
+  return MC({prompt:`Vul aan: <b>${q}</b>`,correct:String(a),wrong:[String(a*10),String(a%10===0?a/10:a+1),String(a+10)].filter(x=>x!==String(a)),explain:ex});}
+function g2f(){const d=rnd(1,9);const items=shuffle([[`${d} tienden`,d*10],[`${d} honderdsten`,d],[`${d} gehelen ${d} tienden`,d*110],[`${d}${d} honderdsten`,d*11],[`${d} gehelen ${d} honderdsten`,d*101]]).slice(0,4);
+  return {kind:'match',pairs:items.map(([w,h])=>[w,K(h)]),prompt:'Verbind wat bij elkaar hoort.',explain:`Let goed op de plaats: ${d} t = ${K(d*10)}, maar ${d} h = ${K(d)}.`};}
+function g2g(){const kind=rnd(0,3);let ok=Math.random()<.5,stmt,ex;const t=rnd(1,9),hh=rnd(1,9);
+  if(kind===0){stmt=`${K(t*10)} = ${t} ${ok?'t':'h'}`;ex=`${K(t*10)} = ${t} ${t===1?'tiende':'tienden'} = ${t*10} h.`;}
+  else if(kind===1){stmt=`${K(t*10)} = ${ok?K(t*10)+'0':'0,0'+t}`;ex=`Een 0 achteraan verandert niets: ${K(t*10)} = ${K(t*10)}0. Maar 0,0${t} is ${t} honderdsten.`;}
+  else if(kind===2){stmt=`${F(hh,100)} = ${ok?'0,0'+hh:'0,'+hh}`;ex=`${F(hh,100)} = ${hh} ${hh===1?'honderdste':'honderdsten'} = 0,0${hh}.`;}
+  else{stmt=`${K(t*10+hh)} = ${ok?`${t} t ${hh} h`:`${hh} t ${t} h`}`;ex=`${K(t*10+hh)} = ${t} t ${hh} h.`;}
+  return JF(ok,stmt,ex);}
+
+/* =================== LES 3: splitsen en samenstellen =================== */
+const splitTxt=h=>{const T=Math.floor(h/1000),Ee=Math.floor(h/100)%10,t=Math.floor(h/10)%10,hh=h%10;return `${T} T + ${Ee} E + ${t} t + ${hh} h`;};
+const splitNum=h=>{const parts=[];const T=Math.floor(h/1000)*1000,Ee=Math.floor(h/100)%10*100,t=Math.floor(h/10)%10*10,hh=h%10;for(const p of [T,Ee,t,hh])if(p)parts.push(K(p));return parts.join(' + ');};
+function g3a(){const h=rnd(1,9999);if(h%10===0)return g3a();const sw=Math.floor(h/1000)*1000+(Math.floor(h/100)%10)*100+(h%10)*10+Math.floor(h/10)%10;
+  const useNum=Math.random()<.5;const f=useNum?splitNum:splitTxt;
+  const cands=[sw,Math.floor(h/10)%10*100+Math.floor(h/100)%10*10+h%10+Math.floor(h/1000)*1000,(h%100)*100+Math.floor(h/100),h+10,h+100].filter(x=>x!==h&&x>0&&x<10000).map(f);
+  const o=sOpts(f(h),cands,()=>f(rnd(1,9999)));return MC({prompt:`Splits <b>${K(h)}</b>${useNum?' in getallen':' in T, E, t en h'}.`,...o,explain:`${thTable([[K(h),h]])}${K(h)} = ${splitTxt(h)} = ${splitNum(h)}`});}
+function g3b(){let Ee=rnd(0,9),T=Math.random()<.3?rnd(1,5):0,t=Math.random()<.3?0:rnd(1,9),hh=Math.random()<.2?0:rnd(1,9);if(!t&&!hh)hh=rnd(1,9);
+  const h=T*1000+Ee*100+t*10+hh;const parts=shuffle([T?`${T} T`:'',Ee?`${Ee} E`:'',t?`${t} t`:'',hh?`${hh} h`:''].filter(Boolean));if(parts.length<2)return g3b();
+  const asNum=Math.random()<.4;const txt=asNum?shuffle([T?K(T*1000):'',Ee?K(Ee*100):'',t?K(t*10):'',hh?K(hh):''].filter(Boolean)).join(' + '):parts.join(' + ');
+  const o=hOpts(h,[T*1000+Ee*100+hh*10+t,T*1000+Ee*100+t+hh*10,T*100+Ee*10+t+hh*0,h+10,h-10,h*10<10000?h*10:h+1]);
+  return MC({prompt:`Stel samen: <b>${txt}</b>`,...o,explain:`Zet elk cijfer op zijn plaats. Ontbreekt er een rang? Schrijf dan een 0.${thTable([['',h]])}${T?`Met ${T} T erbij: `:''}<b>${K(h)}</b>`});}
+function g3c(){let h=rnd(101,4999);if(h%10===0)h+=1;const pls=[['T',1000],['E',100],['t',10],['h',1]].filter(p=>Math.floor(h/p[1])%10>0&&h>=p[1]);const [pl,f]=pick(pls);const dg=Math.floor(h/f)%10;
+  const opt=(p,ff)=>`${dg} ${p} of ${K(dg*ff)}`;const o=sOpts(opt(pl,f),[['T',1000],['E',100],['t',10],['h',1]].filter(x=>x[0]!==pl).map(x=>opt(...x)));
+  const s=K(h);let shown='',done=false;const posMap={};/* vet cijfer markeren */
+  const digits=s.split('');const idx=(()=>{const comma=s.indexOf(',');const ci=comma<0?s.length:comma;const off={T:-2,E:-1,t:1,h:2}[pl];return ci+off;})();
+  shown=digits.map((c,i)=>i===idx?`<b class="bold">${c}</b>`:c).join('');
+  return MC({prompt:'Wat is de waarde van het vetgedrukte cijfer?',visual:`<div class="big">${shown}</div>`,...o,explain:`${thTable([[s,h]])}De ${dg} staat op de plaats van de <b>${{T:'tientallen',E:'eenheden',t:'tienden',h:'honderdsten'}[pl]}</b>: ${dg} ${pl} = ${K(dg*f)}.`});}
+function g3d(){const t=Math.random()<.5;let a=t?rnd(1,9)*10:rnd(5,95);if(!t&&a%5!==0)a=Math.round(a/5)*5||5;const b=100-a;
+  const o=hOpts(b,[b+10,b-10,a,b%10?b+5:b+20]);
+  return MC({prompt:'Samen 1 geheel. Vul aan.',visual:`<div class="big">${K(a)} + <span class="slot">?</span> = 1</div>`,...o,explain:`1 = ${t?'10 t':'100 h'}. ${t?`${a/10} t + ${b/10} t = 10 t`:`${a} h + ${b} h = 100 h`}. Dus <b>${K(b)}</b>.`});}
+function g3e(){let h=rnd(101,999);if(h%10===0)h+=4;if(Math.floor(h/10)%10===0)h+=10;const parts=[Math.floor(h/100)*100,Math.floor(h/10)%10*10,h%10];const miss=rnd(0,2);if(!parts[miss])return g3e();
+  const shown=parts.map((p,i)=>i===miss?'<span class="slot">?</span>':K(p)).join(' + ');const a=parts[miss];
+  const o=hOpts(a,[a*10<1000?a*10:a+1,a>=10?a/10:a*100,a+1,a+10]);
+  return MC({prompt:'Wat ontbreekt?',visual:`<div class="big">${K(h)} = ${shown}</div>`,...o,explain:`${K(h)} = ${splitNum(h)}. Het ontbrekende deel is <b>${K(a)}</b>.`});}
+function g3f(){const Ee=rnd(0,9),t=rnd(0,9),hh=rnd(1,9),h=Ee*100+t*10+hh;const v=pick([0,1,2]);let q;
+  if(v===0)q=`Ik heb ${Ee} E, ${t} t en ${hh} h.`;else if(v===1)q=`Ik ben ${shuffle([Ee?K(Ee*100):'',t?K(t*10):'',K(hh)].filter(Boolean)).join(' + ')}.`;else q=`Ik ben ${shuffle([Ee?Ee+' E':'',t?t+' t':'',hh+' h'].filter(Boolean)).join(' + ')}.`;
+  const o=hOpts(h,[Ee*100+hh*10+t,Ee*10+t+hh*100,Ee*100+t*10,h+10]);return MC({prompt:`Ra ra ra … wie ben ik? ${q}`,...o,explain:`${thTable([['',h]])}Ik ben <b>${K(h)}</b>.`});}
+
+/* =================== LES 4: tellen en getallenas =================== */
+function g4a(){const step=pick([10,10,1,1]),dir=pick([1,1,-1]);let s;
+  for(;;){s=step===10?rnd(1,99)*10:rnd(1,499);const seq=[0,1,2,3].map(i=>s+dir*i*step);if(seq[3]<0)continue;
+    const crosses=step===10?seq.some((x,i)=>i&&Math.floor(x/100)!==Math.floor(seq[i-1]/100)):seq.some((x,i)=>i&&Math.floor(x/10)!==Math.floor(seq[i-1]/10));if(Math.random()<.75&&!crosses)continue;break;}
+  const seq=[0,1,2,3].map(i=>s+dir*i*step);const ans=seq[3];const prev=seq[2];
+  let wrongStr=null;if(step===10&&dir>0&&prev%100===90){wrongStr=`${Math.floor(prev/100)},10`;}if(step===1&&dir>0&&prev%10===9){wrongStr=`${K(prev).split(',')[0]},${pad2(prev%100+1)}0`;}
+  const o=hOpts(ans,[ans+dir*step,ans-dir*step,ans+dir*(step===10?1:10),wrongStr].filter(x=>x!=null));
+  return MC({prompt:`Tel ${dir>0?'verder':'terug'}. Welk getal komt er nu?`,visual:`<div class="big">${seq.slice(0,3).map(K).join(' &nbsp; ')} &nbsp; <span class="slot">?</span></div>`,...o,
+    explain:`Je telt telkens ${dir>0?'+':'−'} ${K(step)} (${step===10?'1 tiende':'1 honderdste'}).<br>${seq.map(K).join(' → ')}<br>${dir>0?(step===10?'Na 0,9 komt 1 (10 t = 1 E), niet 0,10!':'Na 0,09 komt 0,1 (10 h = 1 t).'):(step===10?'Terugtellen: na 1 komt 0,9.':'Terugtellen: na 0,1 komt 0,09.')}`});}
+function axisParams(){const step=pick([10,10,1]);let start;if(step===10)start=rnd(0,8)*100;else start=rnd(0,49)*10;return {step,start,n:10};}
+function g4b(){const {step,start,n}=axisParams();const k=rnd(1,n-1);if(k===5)return g4b();const ans=start+k*step;
+  const o=hOpts(ans,[ans+step,ans-step,ans+2*step,start+(n-k)*step,step===10?start+k:start+k*10]);
+  return MC({prompt:'Welk getal hoort bij de pijl?',visual:axisK(start,step,n,{arrow:k}),...o,explain:`Tussen ${K(start)} en ${K(start+n*step)} zijn er ${n} stapjes van ${K(step)}.<br>Tel vanaf ${K(start)}: ${k} stapjes → <b>${K(ans)}</b>.`});}
+function g4c(){const {step,start,n}=axisParams();let k=rnd(1,n-1);if(k===5)k=4;return {kind:'axis',svg:axisK(start,step,n,{click:true}),k,lab:i=>K(start+i*step),prompt:`Tik op de plaats van <b>${K(start+k*step)}</b>.`,
+  explain:`Elk stapje is ${K(step)}. Tel vanaf ${K(start)}: ${k} stapjes.${axisK(start,step,n,{arrow:k})}`};}
+function g4d(){const step=pick([10,20,1,2]);const a=step>=10?rnd(1,80)*10:rnd(10,480);const b=a+step*2;const m=a+step;
+  const o=hOpts(m,[m+step,m-step,a+b,m+(step>=10?1:10)]);return MC({prompt:`Welk getal ligt precies in het midden van <b>${K(a)}</b> en <b>${K(b)}</b>?`,...o,explain:`Van ${K(a)} naar ${K(b)} is ${K(2*step)}. De helft daarvan is ${K(step)}. ${K(a)} + ${K(step)} = <b>${K(m)}</b>.`});}
+function g4e(){const step=pick([10,1,20,50,5,2]),dir=pick([1,1,-1]),n=rnd(3,5);let s=step>=10?rnd(2,40)*10:rnd(20,300);if(dir<0)s+=step*n;const ans=s+dir*step*n;
+  const o=hOpts(ans,[ans+dir*step,ans-dir*step,s+dir*step*n*10,ans+dir*(step>=10?1:10)]);
+  return MC({prompt:`Start bij <b>${K(s)}</b>. Maak ${n} sprongen van <b>${dir>0?'+':'−'} ${K(step)}</b>. Waar kom je uit?`,...o,explain:[...Array(n+1).keys()].map(i=>K(s+dir*step*i)).join(' → ')});}
+
+/* =================== LES 5: vergelijken en ordenen =================== */
+function cmpExK(a,b){return `Maak de getallen even lang en vergelijk stap voor stap: eerst de gehelen, dan de tienden, dan de honderdsten.${thTable([[K(a),a%1000],[K(b),b]])}Dus ${K(a)} ${SYM[cmpSym(a,b)]} ${K(b)}.`;}
+function trickyPair(){const v=rnd(0,4);let a,b;
+  if(v===0){a=rnd(10,99)*10;b=a-rnd(1,9);}/* 2,5 vs 2,45 */else if(v===1){a=rnd(1,9)*10;b=a;}/* 0,8 vs 0,80 */
+  else if(v===2){const w=rnd(0,9)*100,d=rnd(1,8);a=w+d;b=w+d*10;}/* 3,08 vs 3,8 */else if(v===3){a=rnd(1,9)*100;b=a-1;}/* 7 vs 6,99 */
+  else{a=rnd(1,999);b=a+pick([1,10,-1,-10,100]);if(b<0)b=a+1;}
+  return Math.random()<.5?[a,b]:[b,a];}
+function g5a(){const [a,b]=trickyPair();const showZero=a===b&&Math.random()<.5;return {kind:'cmp',left:K(a)+(showZero&&a%10===0?'0':''),right:K(b),ans:cmpSym(a,b),prompt:'Vergelijk. Vul in: &lt;, = of &gt;',explain:cmpExK(a,b)};}
+function g5b(){const base=rnd(1,9)*100;const t=rnd(1,8);const set=shuffle([base+t*10,base+t,base+t*10+t,base+t*10-rnd(1,9)].filter((x,i,arr)=>arr.indexOf(x)===i)).slice(0,3);const big=Math.max(...set);
+  return MC({prompt:'Welk getal is het <b>grootst</b>?',correct:K(big),wrong:set.filter(x=>x!==big).map(K),explain:`Meer cijfers na de komma is niet altijd groter!${thTable(set.map(x=>[K(x),x]))}Het grootste getal is <b>${K(big)}</b>.`});}
+function g5c(){const desc=Math.random()<.4;const fam=pick(['a','b']);let vals;
+  if(fam==='a'){const w=rnd(0,7)*100;const d1=rnd(1,8),d2=rnd(1,9);vals=[w+d1*10,w+d1,w+d1*10+d2,w+d1*11>w+99?w+5:w+d1*11];}
+  else if(fam==='b'){const w=rnd(1,8)*100;vals=[w,w+10*rnd(1,9),w+rnd(1,9),w-rnd(1,9)*10];}
+  else vals=[rnd(1,999),rnd(1,999),rnd(1,999),rnd(1,999)];
+  vals=[...new Set(vals)];if(vals.length<4)return g5c();
+  return {kind:'order',items:vals.map(v=>({h:K(v),v})),desc,prompt:`Zet in de juiste volgorde. Begin bij het <b>${desc?'grootste':'kleinste'}</b> getal.`,explain:`Maak de getallen even lang (een 0 achteraan verandert niets) en vergelijk eerst de gehelen, dan de tienden, dan de honderdsten.${thTable(vals.map(v=>[K(v),v]))}`};}
+function g5d(){let h=pick([rnd(1,99)*10,rnd(1,1999)]);if(h%100===0)h+=10;const w=Math.floor(h/100);
+  const o=sOpts(`${w} en ${w+1}`,[`${w+1} en ${w+2}`,w>0?`${w-1} en ${w}`:`${w+2} en ${w+3}`,`${w} en ${w+2}`],()=>{const x=rnd(0,20);return `${x} en ${x+1}`;});
+  return MC({prompt:`Tussen welke natuurlijke getallen ligt <b>${K(h)}</b>?`,...o,explain:`Kijk naar het getal vóór de komma: ${w}. Dus ${w} &lt; ${K(h)} &lt; ${w+1}.`});}
+function g5e(){const step=pick([1,10]);let a=step===1?rnd(5,995):rnd(1,98)*10;const b=a+2*step;const m=a+step;
+  const o=hOpts(m,[m+step*10>b?m+10*step:m+1,b+step,a-step,m+(step===1?10:1)]);
+  return MC({prompt:'Welk getal ligt ertussen?',visual:`<div class="big">${K(a)} &lt; <span class="slot">?</span> &lt; ${K(b)}</div>`,...o,explain:`Tel in stapjes van ${K(step)}: ${K(a)} → <b>${K(m)}</b> → ${K(b)}.`});}
+function g5f(){const pool=shuffle([[F(1,2),50],[F(3,10),30],[F(1,4),25],[F(3,4),75],[F(7,10),70],[F(75,100),75],[F(1,5),20]]);const fr=pool.slice(0,2);const used=new Set(fr.map(x=>x[1]));
+  const ks=[];while(ks.length<2){const v=rnd(5,95);if(!used.has(v)){used.add(v);ks.push([K(v),v]);}}
+  const items=[...fr,...ks].map(([h,v])=>({h,v}));if(new Set(items.map(i=>i.v)).size<4)return g5f();
+  return {kind:'order',items,desc:false,prompt:'Breuken en kommagetallen door elkaar. Zet ze van <b>klein naar groot</b>.',explain:'Schrijf eerst alles als kommagetal: '+fr.map(([h,v])=>`${h} = ${K(v)}`).join(', ')+'. Vergelijk dan.'};}
+
+const PRIJS={brood:[220,320],'6 pistolets':[180,240],taart:[1290,2190],koffiekoek:[110,160],croissant:[90,140],melk:[95,135],kaas:[350,650],appels:[180,350],yoghurt:[65,250],schrift:[120,250],pen:[95,350],strip:[695,1295],gom:[60,150],lat:[90,250],bal:[499,1299],puzzel:[799,1999],knikkers:[250,599],stickers:[150,399],kleurpotloden:[399,999],boek:[995,1995],rugzak:[1995,3995],ijsje:[150,350],'flesje water':[90,180],broek:[1995,3995],trui:[1495,2995]};
+const MV=['knikkers','stickers','kleurpotloden','appels','6 pistolets'];const naam=it=>MV.includes(it)?it:'een '+it;const deNaam=it=>MV.includes(it)?'de '+it:'de '+it;
+function prijs(it){const [lo,hi]=PRIJS[it];const c=rnd(lo,hi);if(hi>=499&&hi%100===99)return Math.floor(c/100)*100+pick([99,49,95,99]);return Math.round(c/5)*5;}
+function realPrice(lo,hi){const c=rnd(lo,hi);return Math.floor(c/100)*100+pick([0,50,95,99,25,75,45,90,20,10,30,60,80,35,65,85,15,5,40,70]);}
+/* =================== LES 6: geld =================== */
+function randomPurse(){const n=rnd(3,6);const l=[];for(let i=0;i<n;i++)l.push(pick(DEN.slice(1)));return l;}
+function g6a(){const l=randomPurse();const c=sum(l);const w=Math.floor(c/100),r=c%100;
+  const o=sOpts(E(c),[E(c+pick([10,100,5,50])),c>100?E(c-100):E(c+20),r&&w<100?E(r*100+w):E(c+200),E(c+1000)],()=>E(c+rnd(1,200)));
+  return MC({prompt:'Hoeveel geld is het?',visual:purse(l),...o,explain:`Tel eerst de biljetten en euromunten, dan de centen: ${l.filter(x=>x>=100).map(x=>x/100).join(' + ')||'0'} euro en ${l.filter(x=>x<100).join(' + ')||'0'} cent.<br>Dat is ${w} euro ${r} cent = <b>${E(c)}</b>.`});}
+function g6b(){const w=rnd(0,30),r=rnd(1,99);const c=w*100+r;const txt=w?`${w} euro ${r} cent`:`${r} cent`;
+  const o=sOpts(E(c),[`€ ${w},${r<10?r+'0':pad2(r).split('').reverse().join('')}`,`€ ${r},${pad2(w%100)}`,`€ ${w}${r}`,`€ ${w},${pad2((r*10)%100)}`],()=>E(c+rnd(-50,50)));
+  return MC({prompt:`Schrijf als kommagetal: <b>${txt}</b>`,...o,explain:`Vóór de komma staan de euro, na de komma de cent. Na de komma staan bij geld altijd <b>twee</b> cijfers: ${r<10?`${r} cent = 0${r}`:''}<br>${txt} = <b>${E(c)}</b>`});}
+function g6c(){const w=rnd(0,20),r=rnd(1,99),c=w*100+r;const c1=`${w} euro ${r} cent`;
+  const o=sOpts(c1,[`${w} euro ${r<10?r*10:Math.floor(r/10)} cent`,`${r} euro ${w} cent`,`${w*100+r} euro`,`${w} euro ${r%10===0?r/10:r*10>99?r+1:r*10} cent`],()=>`${w} euro ${rnd(1,99)} cent`);
+  return MC({prompt:`Hoeveel euro? Hoeveel cent? <b>${E(c)}</b>`,...o,explain:`${E(c)}: vóór de komma ${w} euro, na de komma ${pad2(r)} → ${r} cent.`});}
+function g6d(){const c=rnd(15,999);const o=sOpts(E(c),[E(c*10>99999?c+1:c*10),`€ ${c},00`,E(Math.floor(c/10)),E((c%100)*100+Math.floor(c/100))],()=>E(c+rnd(-30,30)));
+  return MC({prompt:`Noteer als bedrag met een komma: <b>${c} cent</b>`,...o,explain:`1 euro = 100 cent. ${c} cent = ${Math.floor(c/100)} euro ${c%100} cent = <b>${E(c)}</b>.`});}
+function g6e(){const [a,b]=trickyPair();const A=a%10000,B=b%10000;const showA=Math.random()<.3&&A%10===0?`€ ${K(A)}`:E(A);
+  return {kind:'cmp',left:showA,right:E(B),ans:cmpSym(A,B),prompt:'Vergelijk. Vul in: &lt;, = of &gt;',explain:`Vergelijk eerst de euro, dan de cent.<br>${E(A)} ${SYM[cmpSym(A,B)]} ${E(B)}`};}
+const PRIJZEN=[['Een brood',260,[26,2600]],['Een fiets',34900,[349,3490]],['Een ijsje',200,[2,2000]],['Een potlood',90,[900,9000]],['Een tv',59900,[599,5990]],['Een schrift',150,[15,1500]],['Een pizza',1200,[12,120000]],['Een appel',40,[4,4000]],['Een boek',1500,[150,150000]],['Een pak melk',110,[11,11000]],['Een paar schoenen',6000,[60,600000]]];
+function g6f(){const [it,p,w]=pick(PRIJZEN);const opts=[p,...w].map(x=>x%100===0&&x>=10000?`€ ${x/100}`:(x%100===0?`€ ${x/100}`:E(x)));
+  return MC({prompt:`${it} kost ongeveer …`,correct:opts[0],wrong:opts.slice(1),explain:`Denk aan wat je in de winkel ziet. ${it} kost ongeveer <b>${opts[0]}</b>.`});}
+function g6g(){const its=shuffle(['boek','pen','schrift','gom','rugzak','lat','strip','stickers']).slice(0,4);const items=its.map(n=>[n,prijs(n)]);if(new Set(items.map(i=>i[1])).size<4)return g6g();
+  return {kind:'order',items:items.map(([n,c])=>({h:`<small>${n}</small><br>${E(c)}`,v:c})),desc:false,prompt:'Rangschik de prijzen van <b>goedkoop naar duur</b>.',explain:'Vergelijk eerst de euro, dan de cent.'};}
+/* =================== LES 7 en 8: meten =================== */
+const CONV={lengte:[['km','m',[0.5,0.8,1.2,1.5,1.8,2.5,3.2,4.5,7.5,0.75,1.25,2.4,0.65,12.5,0.25,3.5]],['m','cm',[1.35,1.46,1.2,0.8,0.6,2.06,0.4,1.05,0.25,1.75,2.45,0.95,1.6,3.4,0.7,1.5,0.15]],['cm','mm',[4.7,6.5,3.8,0.9,12.5,2.5,1.5,9.2,4.5,3.5,0.5,7.5]],['m','dm',[0.6,0.7,1.5,2.4,0.8,3.5,1.2,0.5,2.5]],['dm','cm',[3.2,1.2,4.5,7.5,2.8,1.5,2.5,0.5]]],
+  inhoud:[['l','dl',[0.2,0.5,1.5,2.5,0.6,0.3,1.2,0.8,3.5]],['l','cl',[0.25,0.33,0.5,0.75,1.5,0.2,0.4,1.25,0.15,2.5,1.75]],['dl','cl',[2.4,1.5,2.5,3.5,1.2,7.5,0.5]],['cl','ml',[3.5,2.5,1.5,7.5,0.5,4.5]],['l','ml',[0.25,0.5,0.75,0.33,1.5,0.2]]],
+  gewicht:[['kg','g',[0.25,0.5,0.75,1.5,2.5,1.25,0.1,0.15,0.4,3.5,2.05,1.08,0.3,0.6,0.35,2.75,0.8]]]};
+function convGen(q,dirWanted){const [big,small,vals]=pick(CONV[q]);const v=pick(vals);const base=Math.round(v*fac(q,big));let from=big,to=small;
+  if(dirWanted==='groot'||(!dirWanted&&Math.random()<.45)){from=small;to=big;}const vF=base/fac(q,from),vT=base/fac(q,to);return {from,to,base,vF,vT};}
+function convUitleg(q,base,from,to){const vF=base/fac(q,from),vT=base/fac(q,to);const ip=Math.floor(vF+1e-9);const big=fac(q,to)>fac(q,from);
+  return `Gebruik de tabel van ${q==='lengte'?'afstand':q}.<br>Stap 1: zet ${N(vF)} in de tabel. Het cijfer ${Number.isInteger(vF)?'van de eenheden':'vóór de komma'} (<b>${ip%10}</b>) komt in de kolom <b>${from}</b> (blauw onderlijnd)${Number.isInteger(vF)?'':', de cijfers na de komma in de kolommen rechts ervan'}.${convTable(q,base,from,to)}Stap 2: lees af tot en met <b>${to}</b>${big&&!Number.isInteger(vT)?`. Wat rechts van de ${to} staat, komt na de komma`:''}${!big?'. Vul lege kolommen aan met 0':''}.<br>${N(vF)} ${from} = <b>${N(vT)} ${to}</b>`;}
+function convMC(q,dir){const {from,to,base,vF,vT}=convGen(q,dir);
+  const wrong=[vT*10,vT/10,vT*100,vT/100].filter(x=>x>=0.01&&x<100000).map(N);
+  const ex=convUitleg(q,base,from,to);
+  return MC({prompt:`Zet om: <b>${N(vF)} ${from}</b> = ? ${to}`,correct:N(vT),wrong,explain:ex});}
+const CONTEXT={lengte:[['Jana is {v} groot.','m','cm',[1.32,1.38,1.41,1.46,1.29,1.35]],['Meester Salim woont op {v} van de school.','km','m',[2.5,7.5,1.8,3.2,4.5]],['Een lucifer is {v} lang.','mm','cm',[45,50,42]],['Het zwembad ligt op {v} van de school.','m','km',[850,600,1200,1500,750]],['Mijn bureau is {v} breed.','m','dm',[0.7,0.6,0.8]],['Mijn potlood is {v} lang.','cm','mm',[17.5,15.5,12.5]],['Het hoogspringrecord van de klas is {v}.','m','cm',[1.15,1.08,1.2]]],
+  inhoud:[['Een fles water bevat {v}.','l','cl',[1.5,0.5,1]],['Een flesje fruitsap bevat {v}.','cl','l',[33,25,20]],['In een glas melk zit {v}.','dl','cl',[2,2.5]],['Een emmer bevat {v}.','l','dl',[10,8,12]]],
+  gewicht:[['Een pak boter weegt {v}.','g','kg',[250,500]],['Een zak aardappelen weegt {v}.','kg','g',[2.5,5,1.5]],['Een appel weegt {v}.','g','kg',[200,150,180]],['Een baby weegt {v}.','kg','g',[3.5,3.25,2.9]]]};
+function convCtx(q){const [t,from,to,vals]=pick(CONTEXT[q]);const vF=pick(vals);const base=Math.round(vF*fac(q,from));const vT=base/fac(q,to);
+  return MC({prompt:`${t.replace('{v}','<b>'+N(vF)+' '+from+'</b>')} Hoeveel ${to} is dat?`,correct:N(vT)+' '+to,wrong:[vT*10,vT/10,vT*100,vT/100].filter(x=>x>=0.01&&x<100000).map(x=>N(x)+' '+to),explain:convUitleg(q,base,from,to)});}
+function unitMC(q){const c=convGen(q);const {from,to,vF,vT}=c;const others=MATEN[q].units.filter(u=>u!==to);
+  return MC({prompt:'Vul de passende maateenheid in.',visual:`<div class="big">${N(vF)} ${from} = ${N(vT)} <span class="slot">?</span></div>`,correct:to,wrong:shuffle(others).slice(0,3),explain:convUitleg(q,c.base,from,to)});}
+function convCmp(q){const {from,to,vF,vT,base}=convGen(q);const stp=Math.pow(10,Math.floor(Math.log10(vT))-1);const other=Math.round((vT+pick([0,0,stp,-stp,2*stp,-2*stp]))*1000)/1000;
+  const sw=Math.random()<.5;const A=`${N(vF)} ${from}`,B=`${N(other)} ${to}`;const ans=cmpSym(vT,other);
+  return {kind:'cmp',left:sw?B:A,right:sw?A:B,ans:sw?cmpSym(other,vT):ans,prompt:'Vergelijk. Zet eerst om naar dezelfde maateenheid.',explain:`Zet beide in de tabel en lees af bij <b>${to}</b>:${convTable(q,0,from,to,[{base,from},{base:Math.round(other*fac(q,to)),from:to}])}${N(vF)} ${from} = ${N(vT)} ${to}.<br>${N(vT)} ${to} ${SYM[ans]} ${N(other)} ${to}.`};}
+const SCHAT={lengte:[['Een deur is … hoog.','2 m',['2 km','2 cm']],['Een voetbalveld is … lang.','0,1 km',['10 km','1 cm']],['Een potlood is … lang.','0,18 m',['1,8 m','18 mm']],['Een klaslokaal is … lang.','9 m',['9 km','9 cm']],['Een gom is … lang.','3,5 cm',['3,5 m','3,5 km']],['Een kind van 9 jaar is … groot.','1,35 m',['13,5 m','1,35 cm']],['De wandeling naar het park is … lang.','1,2 km',['1,2 m','1,2 cm']]],
+  inhoud:[['In een glas kan zowat …','0,2 l',['2 l','20 l']],['Een emmer bevat zowat …','10 l',['10 cl','0,1 l']],['In een fles water kan …','1,5 l',['15 l','1,5 cl']],['In een kop thee zit zowat …','25 cl',['25 l','2,5 l']],['In een bad kan zowat …','150 l',['15 l','1,5 l']]],
+  gewicht:[['Een appel weegt zowat …','0,2 kg',['2 kg','20 kg']],['Een fiets weegt zowat …','12 kg',['1,2 kg','120 g']],['Een pak boter weegt …','250 g',['250 kg','2,5 g']],['Een baby weegt …','3,5 kg',['3,5 g','35 kg']],['Een kat weegt …','4,5 kg',['4,5 g','45 kg']]]};
+function schat(q){const [s,c,w]=pick(SCHAT[q]);return MC({prompt:`Kies wat het beste past. ${s}`,correct:c,wrong:w,explain:`${s.replace('…','<b>'+c+'</b>')}`});}
+const ETIKET=[['fles water',150,'cl','l',[1500,'dl']],['brik melk',100,'cl','l'],['flesje fruitsap',33,'l','cl'],['blik soep',40,'cl','l'],['fles cola',150,'cl','l'],['brikje sap',20,'cl','l']];
+function g8etiket(){const q=pick(['inhoud','gewicht']);let name,base,from,to;
+  if(q==='inhoud'){const it=pick([['fles water',[1500,'l']],['flesje water',[500,'cl']],['brikje sap',[200,'l']],['blik soep',[400,'l']],['flesje fruitsap',[330,'cl']],['fles cola',[1500,'l']],['parfumflesje',[50,'ml']]]);name=it[0];base=it[1][0];from=it[1][1];to=pick(MATEN.inhoud.units.filter(u=>u!==from&&Math.abs(Math.log10(fac(q,u)/fac(q,from)))<=2));}
+  else{const it=pick([['pak boter',[250,'g']],['zak aardappelen',[2500,'kg']],['pak bloem',[1000,'kg']],['doos koekjes',[150,'g']],['pot choco',[400,'g']],['zak rijst',[2500,'kg']]]);name=it[0];base=it[1][0];from=it[1][1];to=from==='kg'?'g':'kg';}
+  const vF=base/fac(q,from),vT=base/fac(q,to);
+  return MC({prompt:`Lees het etiket en zet om.`,visual:`<div class="etiket"><small>${name}</small><b>${N(vF)} ${from}</b></div><div class="big">Dat is ? ${to}</div>`,correct:N(vT),wrong:[vT*10,vT/10,vT*100,vT/100].filter(x=>x>=0.01).map(N),explain:convUitleg(q,base,from,to)});}
+function g8samen(){const q=pick(['l','kg','cl','g']);let a,ans,u,ex;
+  if(q==='l'){a=pick([25,50,75,20,40,60,80,30,70]);ans=100-a;u='l';return MC({prompt:'Samen 1 liter. Vul aan.',visual:`<div class="big">${K(a)} l + ? l = 1 l</div>`,...hOpts(ans,[ans+10,ans-10,a,ans+5].filter(x=>x>0&&x<100)),explain:`1 l = 100 cl. ${K(a)} l = ${a} cl. ${a} cl + ${ans} cl = 100 cl. Dus <b>${K(ans)} l</b>.`});}
+  if(q==='cl'){a=pick([25,50,75,33,40,60,80]);ans=100-a;return MC({prompt:'Samen 1 liter. Vul aan.',visual:`<div class="big">${a} cl + ? cl = 1 l</div>`,correct:String(ans),wrong:[String(ans+10),String(ans-10),String(a)],explain:`1 l = 100 cl. ${a} + <b>${ans}</b> = 100.`});}
+  a=pick([250,500,750,600,850,400,150]);ans=1000-a;if(q==='g')return MC({prompt:'Samen 1 kilogram. Vul aan.',visual:`<div class="big">${a} g + ? g = 1 kg</div>`,correct:String(ans),wrong:[String(100-a/10),String(ans+100),String(ans-50)],explain:`1 kg = 1 000 g. ${a} + <b>${ans}</b> = 1 000.`});
+  return MC({prompt:'Samen 1 kilogram. Vul aan.',visual:`<div class="big">${N(a/1000)} kg + ? kg = 1 kg</div>`,correct:N(ans/1000),wrong:[N(ans/100),N((ans+100)/1000),N(ans/10000)],explain:`${N(a/1000)} kg = ${a} g. ${a} g + ${ans} g = 1 000 g. Dus <b>${N(ans/1000)} kg</b>.`});}
+function convOrder(q){let units,step,lo,hi,unit;
+  if(q==='lengte'){units=[['m',100],['cm',1],['dm',10]];step=1;lo=95;hi=160;unit='cm';}
+  else if(q==='inhoud'){units=[['l',100],['cl',1],['dl',10]];step=5;lo=60;hi=150;unit='cl';}
+  else{units=[['kg',1000],['g',1]];step=50;lo=500;hi=1600;unit='g';}
+  const vals=new Set();while(vals.size<4)vals.add(Math.round(rnd(lo,hi)/step)*step);
+  const items=[...vals].map((v,i)=>{let [u,f]=units[i%units.length];if(u==='dm'&&v%1!==0)u='cm',f=1;const x=v/f;return {h:`${N(x)} ${u}`,v};});
+  return {kind:'order',items,desc:false,prompt:'Rangschik van klein naar groot. Zet eerst om naar dezelfde maateenheid.',explain:`Zet alles in de tabel en lees af bij <b>${unit}</b>:${convTable(q,0,unit,unit,items.map(i=>({base:i.v*fac(q,unit),from:i.h.split(' ')[1]})))}`+items.map(i=>`${i.h} = ${N(i.v)} ${unit}`).join(', ')+'.'};}
+/* =================== LES 9-12: optellen en aftrekken =================== */
+function addSplit(a,b){const parts=[];const Ee=Math.floor(b/100)*100,t=Math.floor((b%100)/10)*10,h=b%10;let cur=a;
+  if(Ee){parts.push(Ee);cur+=Ee;}
+  if(t){const ct=cur%100;if(cur%10===0&&ct!==0&&ct+t>100){parts.push(100-ct,t-(100-ct));}else parts.push(t);cur+=t;}
+  if(h){const ch=cur%10;if(ch!==0&&ch+h>10){parts.push(10-ch,h-(10-ch));}else parts.push(h);cur+=h;}return parts;}
+function subSplit(a,b){const parts=[];const Ee=Math.floor(b/100)*100,t=Math.floor((b%100)/10)*10,h=b%10;let cur=a;
+  if(Ee){parts.push(Ee);cur-=Ee;}
+  if(t){const ct=cur%100;if(cur%10===0&&ct!==0&&t>ct){parts.push(ct,t-ct);}else parts.push(t);cur-=t;}
+  if(h){const ch=cur%10;if(ch!==0&&h>ch){parts.push(ch,h-ch);}else parts.push(h);cur-=h;}return parts;}
+function steps(a,b,op){const parts=op==='+'?addSplit(a,b):subSplit(a,b);const o=op==='+'?' + ':' − ';
+  if(parts.length===1){const unit=(a%10||b%10)?'h':'t';const div=unit==='h'?1:10;if(a<100&&b<100)return `Denk in ${unit==='h'?'honderdsten':'tienden'}: ${a/div} ${unit}${o}${b/div} ${unit} = ${(op==='+'?a+b:a-b)/div} ${unit} = <b>${K(op==='+'?a+b:a-b)}</b>`;return `${K(a)}${o}${K(b)} = <b>${K(op==='+'?a+b:a-b)}</b>`;}
+  const lines=[`${K(a)}${o}${K(b)} = ${K(a)}${o}${parts.map(K).join(o)}`];let cur=a;
+  for(let i=0;i<parts.length;i++){cur=op==='+'?cur+parts[i]:cur-parts[i];const rest=parts.slice(i+1);lines.push(`<span class="ind">= ${K(cur)}${rest.length?o+rest.map(K).join(o):''}</span>`);}
+  return `<div class="steps">${lines.join('<br>')}</div>`;}
+function concatErr(a,b,op){/* tienden/honderdsten "aan elkaar geschreven" */const wa=Math.floor(a/100),wb=Math.floor(b/100);
+  if(a%10===0&&b%10===0){const ta=(a%100)/10,tb=(b%100)/10;if(op==='+'&&ta+tb>=10)return `${wa+wb},${ta+tb}`;if(op==='-'&&ta<tb)return `${wa-wb},${tb-ta}`;}
+  return null;}
+function rangErr(a,b,op){if(b%10===0&&b<100&&a%10!==0){const bb=b/10;return op==='+'?a+bb:a-bb;}if(a%10===0&&a<100&&b%10!==0){return op==='+'?a/10+b:null;}return null;}
+function opOptions(a,b,op){const c=op==='+'?a+b:a-b;const cands=[c+10,c-10,c+100,c-100,c+1,c-1,concatErr(a,b,op),rangErr(a,b,op)].filter(x=>x!=null&&(typeof x==='string'||x>=0));
+  if(a%10===0&&b%10===0){/* alleen tienden: geen honderdsten-afleiders */return hOpts(c,cands.filter(x=>typeof x==='string'||x%10===0));}return hOpts(c,cands);}
+function genPair(op,lvl,mode){for(let t=0;t<2000;t++){let a,b;
+    if(lvl==='t'){a=rnd(1,99)*10;b=mode==='big'?rnd(11,59)*10:pick([rnd(1,9)*10,rnd(11,49)*10]);if(mode==='big')a=rnd(30,249)*10;}
+    else{a=pick([rnd(1,999),rnd(1,99)*10]);b=pick([rnd(1,99),rnd(101,499),rnd(1,9)*10]);if(mode==='big'){a=rnd(100,999);b=rnd(100,499);}if(a%10===0&&b%10===0)continue;}
+    if(op==='-'){if(b>=a)continue;}else if(a+b>2999)continue;
+    const cross=op==='+'?(lvl==='t'?(a%100)+(b%100)>100:((a%10)+(b%10)>10||(a%100)+(b%100)>100)):(lvl==='t'?(a%100)<(b%100)&&a%100!==0:((a%10)<(b%10)&&a%10!==0)||(a%100)<(b%100));
+    if(mode==='simple'&&cross)continue;if((mode==='cross'||mode==='big')&&!cross)continue;return [a,b];}return [50,30];}
+function gOp(op,lvl,mode){return ()=>{const [a,b]=genPair(op,lvl,mode);const o=opOptions(a,b,op);
+  return MC({prompt:'Reken uit.',visual:`<div class="big">${K(a)} ${op==='+'?'+':'−'} ${K(b)} = ?</div>`,...o,explain:`Laat het eerste getal staan. Splits het tweede getal${mode!=='simple'?` en ga ${op==='+'?'eerst aanvullen tot':'eerst terug tot'} het ${lvl==='t'?'geheel':'tiende of geheel'}`:''}.<br>${steps(a,b,op)}`});};}
+function gFill(op,lvl){return ()=>{let a,target;
+  if(op==='+'){if(lvl==='t'){a=rnd(1,99)*10;if(a%100===0)a+=30;target=Math.ceil(a/100)*100;}else{a=rnd(1,999);if(a%10===0)a+=3;target=Math.random()<.5?Math.ceil(a/10)*10:Math.ceil(a/100)*100;}
+    const ans=target-a;const o=hOpts(ans,[ans+10,ans-10,ans*10<1000?ans*10:ans+1,100-a%100+ (lvl==='h'?0:10),10-(a%10)]);
+    return MC({prompt:'Vul aan.',visual:`<div class="big">${K(a)} + <span class="slot">?</span> = ${K(target)}</div>`,...o,explain:`${lvl==='t'?'Denk in tienden':'Denk in honderdsten'}: van ${K(a)} tot ${K(target)} is <b>${K(ans)}</b>.<br>${K(a)} + ${K(ans)} = ${K(target)}`});}
+  if(Math.random()<.5){const w=rnd(1,9)*100;const b=lvl==='t'?rnd(1,9)*10:pick([rnd(1,99),rnd(1,9)*5]);a=w;const ans=a-b;
+    return MC({prompt:'Reken uit.',visual:`<div class="big">${K(a)} − ${K(b)} = ?</div>`,...hOpts(ans,[ans+10,ans-10,w-100+(100-b)/10|0,ans+1,ans+100,concatErr(a,b,'-')].filter(x=>x!=null)),explain:steps(a,b,'-')});}
+  a=lvl==='t'?rnd(11,99)*10:rnd(101,999);if(a%100===0)a+=20;target=lvl==="t"?Math.floor(a/100)*100:(Math.random()<.5?Math.floor(a/10)*10:Math.floor(a/100)*100);if(target===a)return gFill(op,lvl)();const ans=a-target;
+  return MC({prompt:'Trek af tot het geheel. Vul aan.',visual:`<div class="big">${K(a)} − <span class="slot">?</span> = ${K(target)}</div>`,...hOpts(ans,[ans+10,ans*10<1000?ans*10:ans+1,a%100,ans+1]),explain:`Van ${K(a)} terug naar ${K(target)} is <b>${K(ans)}</b>.`});};}
+function gMissing(op,lvl){return ()=>{const [a,b]=genPair(op,lvl,'any');const c=op==='+'?a+b:a-b;const where=pick([0,1]);let shown,ans,ex;const o2=op==='+'?'+':'−';
+  if(op==='+'){if(where===0){shown=`${K(a)} + <span class="slot">?</span> = ${K(c)}`;ans=b;}else{shown=`<span class="slot">?</span> + ${K(b)} = ${K(c)}`;ans=a;}ex=`Reken terug: ${K(c)} − ${K(op==='+'&&where===0?a:b)} = <b>${K(ans)}</b>.<br>Controleer: ${K(a)} + ${K(b)} = ${K(c)}`;}
+  else{if(where===0){shown=`${K(a)} − <span class="slot">?</span> = ${K(c)}`;ans=b;ex=`Reken: ${K(a)} − ${K(c)} = <b>${K(b)}</b>.`;}else{shown=`<span class="slot">?</span> − ${K(b)} = ${K(c)}`;ans=a;ex=`Reken terug: ${K(c)} + ${K(b)} = <b>${K(a)}</b>.`;}ex+=`<br>Controleer: ${K(a)} − ${K(b)} = ${K(c)}`;}
+  return MC({prompt:'Wat ontbreekt?',visual:`<div class="big">${shown}</div>`,...hOpts(ans,[ans+10,ans-10,ans+100,ans+1,ans-1,c].filter(x=>x>0&&(lvl==='h'||x%10===0))),explain:ex});};}
+function gCheck(op,lvl){return ()=>{const [a,b]=genPair(op,lvl,'cross');const c=op==='+'?a+b:a-b;const err=concatErr(a,b,op);const rerr=rangErr(a,b,op);
+  const good=Math.random()<.45||(!err&&rerr==null);const shown=good?K(c):(err||K(rerr));
+  return JF(good,`${K(a)} ${op==='+'?'+':'−'} ${K(b)} = ${shown}`,(good?'':`Let op: ${err?'10 tienden = 1 geheel en 10 honderdsten = 1 tiende!':'zet elk cijfer op de juiste plaats (tienden onder tienden).'}<br>`)+steps(a,b,op));};}
+function gSign(){const [a,b]=genPair(pick(['+','-']),pick(['t','h']),'any');const op=pick(['+','-']);if(op==='-'&&b>a)return gSign();const c=op==='+'?a+b:a-b;
+  return MC({prompt:'+ of −? Kies het juiste teken.',visual:`<div class="big">${K(a)} <span class="slot">?</span> ${K(b)} = ${K(c)}</div>`,correct:op==='+'?'+':'−',wrong:[op==='+'?'−':'+'],noShuffle:true,explain:`De uitkomst is ${c>a?'groter':'kleiner'} dan ${K(a)}, dus ${c>a?'+':'−'}: ${steps(a,b,op)}`});}
+
+/* =================== LES 13: vermenigvuldigen =================== */
+function multPair(){const n=rnd(2,5);const a=pick([rnd(1,9)*10,rnd(1,9)*10,rnd(1,9),rnd(11,49),pick([110,120,130,140,160,210,250,125,245])]);return [n,a];}
+function multEx(n,a){const add=Array(n).fill(K(a)).join(' + ');const unit=a%10===0?'t':'h',div=unit==='t'?10:1;
+  return `${n} × ${K(a)} betekent: ${n} keer ${K(a)}.<br>${n} × ${K(a)} = ${add} = <b>${K(n*a)}</b>${a<100?`<br>Denk in ${unit==='t'?'tienden':'honderdsten'}: ${n} × ${a/div} ${unit} = ${n*a/div} ${unit} = ${K(n*a)}`:''}`;}
+function g13a(){const [n,a]=multPair();const c=n*a;const err=a%10===0&&a<100&&c>=100?`0,${c/10}`:null;
+  return MC({prompt:'Reken uit.',visual:`<div class="big">${n} × ${K(a)} = ?</div>`,...hOpts(c,[c+a,c-a,c*10<10000?c*10:c+5,c/10===Math.round(c/10)?c/10:c+1,n+a,err].filter(x=>x!=null)),explain:multEx(n,a)});}
+function g13b(){const [n,a]=multPair();const c=n*a;const w=pick([0,1]);
+  if(w===0)return MC({prompt:'Wat ontbreekt?',visual:`<div class="big"><span class="slot">?</span> × ${K(a)} = ${K(c)}</div>`,correct:String(n),wrong:[String(n+1),String(n-1>0?n-1:n+2),String(n*10)],explain:`Hoeveel keer ${K(a)} is ${K(c)}? Tel: ${[...Array(n).keys()].map(i=>K(a*(i+1))).join(', ')} → <b>${n} keer</b>.`});
+  return MC({prompt:'Wat ontbreekt?',visual:`<div class="big">${n} × <span class="slot">?</span> = ${K(c)}</div>`,...hOpts(a,[a*10<1000?a*10:a+3,a+10,a>10?a-10:a+1,c-a]),explain:multEx(n,a)});}
+function g13c(){const [n,a]=multPair();const c=n*a;const other=pick([c,c+pick([10,-10,1,5]),100,Math.round(c/100)*100||100]);
+  return {kind:'cmp',left:`${n} × ${K(a)}`,right:K(other),ans:cmpSym(c,other),prompt:'Vergelijk. Vul in: &lt;, = of &gt;',explain:`${n} × ${K(a)} = ${K(c)}.<br>${K(c)} ${SYM[cmpSym(c,other)]} ${K(other)}`};}
+function g13d(){const v=pick([0,1,2,3]);let n=rnd(2,5),a,txt,fmt,ant;
+  if(v===0){a=pick([40,30,25,60,75,120,125,150]);txt=`Een pakje kauwgom kost ${E(a)}. Tom koopt ${n} pakjes. Hoeveel betaalt hij?`;fmt=E;ant=x=>`Tom betaalt ${E(x)}.`;}
+  else if(v===1){a=pick([60,40,30,25,120,150]);txt=`Een plank is ${K(a)} m lang. Papa legt ${n} planken achter elkaar. Hoe lang is dat samen?`;fmt=x=>K(x)+' m';ant=x=>`Samen is dat ${K(x)} m.`;}
+  else if(v===2){a=pick([125,150,175,90,250]);txt=`Een ijsje kost ${E(a)}. Lotte koopt ${n} ijsjes. Hoeveel betaalt ze?`;fmt=E;ant=x=>`Lotte betaalt ${E(x)}.`;}
+  else{a=pick([25,20,30,15,50]);txt=`Een glas bevat ${K(a)} l. Juf schenkt ${n} glazen vol. Hoeveel liter is dat?`;fmt=x=>K(x)+' l';ant=x=>`Dat is ${K(x)} l.`;}
+  const c=n*a;const o=hOpts(c,[c+a,c-a,c*10,n+a,c+10],fmt);return MC({prompt:txt,...o,explain:multEx(n,a)+'<br>'+ant(c)});}
+
+/* =================== LES 14: gepast betalen en wisselen =================== */
+function g14a(){const it=pick(Object.keys(PRIJS).filter(k=>PRIJS[k][1]<=4000));const c=prijs(it);const minimal=Math.random()<.6;
+  return {kind:'pay',amount:c,minimal,prompt:`Ik koop ${naam(it)} van <b>${E(c)}</b>. Betaal gepast${minimal?' met <b>zo weinig mogelijk</b> munten en biljetten':''}.`,
+    explain:`Neem telkens het grootste biljet of muntstuk dat nog past:${purse(greedy(c))}${greedy(c).map(d=>d>=100?d/100:K(d)).join(' + ')} = ${K(c)}`};}
+function g14b(){const goal=pick([100,200,500,1000,2000,5000]);const have=goal-pick([rnd(1,95),rnd(5,40)*5,rnd(1,19)*10]);if(have<=0)return g14b();const ans=goal-have;
+  return MC({prompt:`Ik heb ${E(have)}. Hoeveel heb ik nog nodig voor € ${goal/100}?`,...hOpts(ans,[ans+10,ans-10,ans+100,ans>100?ans-100:ans+5,(100-have%100)%100||ans+1],E),explain:`Vul aan: ${steps(have,ans,'+')}<br>Ik heb nog <b>${E(ans)}</b> nodig.`});}
+function g14c(){const price=rnd(50,2500);let l;const can=Math.random()<.5;for(let t=0;t<300;t++){l=randomPurse();const s=sum(l);if(can?(s>=price):(s<price&&s>price-200))break;}
+  const s=sum(l);const ok=s>=price;const q=MC({prompt:`Het kost ${E(price)}. Ik heb dit geld. Kan ik het kopen?`,visual:purse(l),correct:'ja',wrong:['nee'],noShuffle:true,explain:`Tel het geld: ik heb ${E(s)}. ${E(s)} ${ok?'≥':'&lt;'} ${E(price)}: ${ok?'ja, ik kan het kopen':'nee, ik heb te weinig'}.`});q.correct=ok?0:1;return q;}
+const g14cWrap=g14c;
+const WISSEL={2000:[[1000,1000],[1000,500,500],[500,500,500,500],[1000,500,200,200,100]],1000:[[500,500],[500,200,200,100],[200,200,200,200,200],[500,200,100,100,100]],500:[[200,200,100],[200,100,100,100],[200,200,50,50],[100,100,100,100,100]],200:[[100,100],[100,50,50],[50,50,50,50],[100,50,20,20,10]],100:[[50,50],[50,20,20,10],[20,20,20,20,20],[50,20,10,10,10]],50:[[20,20,10],[10,10,10,10,10],[20,10,10,10],[20,20,5,5]]};
+function g14d(){const d=pick(Object.keys(WISSEL).map(Number));const good=pick(WISSEL[d]);const bad=[];
+  for(let t=0;t<100&&bad.length<3;t++){const b=pick(WISSEL[d]).slice();const i=rnd(0,b.length-1);const alt=DEN.filter(x=>x<d&&x!==b[i]&&Math.abs(x-b[i])<=b[i]);if(!alt.length)continue;b[i]=pick(alt);if(sum(b)!==d&&!bad.some(x=>sum(x)===sum(b)))bad.push(b);}
+  const opts=[good,...bad].map(purse);return MC({prompt:`Ik wissel ${d>=500?'een biljet':'een munt'} van ${d>=100?'€ '+d/100:d+' cent'}. Wat kan ik in ruil krijgen?`,visual:purse([d]),correct:opts[0],wrong:opts.slice(1),explain:`Bij wisselen krijg je evenveel geld terug, in kleinere munten of biljetten: ${purse(good)} samen ${E(d)}.`});}
+/* =================== LES 15: teruggeven en kassabonnen =================== */
+function g15a(){const it=pick(Object.keys(PRIJS));const price=prijs(it);const pay=[100,200,500,1000,2000,5000].find(p=>p>price&&(p>=price*1.1||p===5000));const ans=pay-price;const nm=naam(it);
+  return MC({prompt:`Ik koop ${nm} van <b>${E(price)}</b>. Ik betaal met ${moneyHTML(pay)}. Hoeveel krijg ik terug?`,...hOpts(ans,[ans+10,ans-10,ans+100,ans>100?ans-100:ans+5,price],E),explain:`Ik betaal − ik koop = ik krijg terug.<br>${steps(pay,price,'-')}<br>Ik krijg <b>${E(ans)}</b> terug.`});}
+function bon(){const winkel=pick(['BAKKERIJ DE KORREL','SUPERMARKT','BOEKHANDEL','SPEELGOEDWINKEL']);const pool={'BAKKERIJ DE KORREL':['brood','6 pistolets','taart','koffiekoek','croissant'],'SUPERMARKT':['melk','kaas','appels','yoghurt','brood'],'BOEKHANDEL':['schrift','pen','strip','gom','lat'],'SPEELGOEDWINKEL':['bal','puzzel','knikkers','stickers','kleurpotloden']}[winkel];
+  const n=rnd(3,4);const items=shuffle(pool).slice(0,n).map(x=>[x,prijs(x)]);const tot=sum(items.map(i=>i[1]));const pay=[500,1000,2000,5000].find(p=>p>tot)||5000;return {winkel,items,tot,pay,terug:pay-tot};}
+function bonHTML(b){return `<div class="bon"><b>${b.winkel}</b>${b.items.map(([n,p])=>`<div><span>${n}</span><span>${K(p).includes(',')?pad(p):pad(p)}</span></div>`).join('')}<hr><div><span>TOTAAL</span><span>${pad(b.tot)}</span></div><div><span>betaald</span><span>${pad(b.pay)}</span></div><div><span>terug</span><span>${pad(b.terug)}</span></div><small>Bedankt!</small></div>`;}
+const pad=c=>`${Math.floor(c/100)},${pad2(c%100)}`;
+function g15b(){const b=bon();const v=rnd(0,3);let q,c,w,ex;
+  if(v===0){const it=pick(b.items);q=`Hoeveel ${MV.includes(it[0])?'kosten':'kost'} ${it[0]==='6 pistolets'?'6 pistolets':'de '+it[0]}?`;c=E(it[1]);w=b.items.filter(x=>x!==it).map(x=>E(x[1]));ex=`Zoek ${it[0]} op de kassabon: ${E(it[1])}.`;}
+  else if(v===1){const mx=b.items.reduce((x,y)=>y[1]>x[1]?y:x);q='Wat is het duurste?';c=mx[0];w=b.items.filter(x=>x!==mx).map(x=>x[0]);ex=`Vergelijk de prijzen: ${mx[0]} kost het meest (${E(mx[1])}).`;}
+  else if(v===2){const [x,y]=shuffle(b.items);q=`Hoeveel kosten ${x[0]} en ${y[0]} samen?`;const s=x[1]+y[1];const o=hOpts(s,[s+10,s-10,s+100,Math.abs(x[1]-y[1])],E);c=o.correct;w=o.wrong;ex=steps(x[1],y[1],'+');}
+  else{q='Hoeveel geld krijgt de klant terug?';const o=hOpts(b.terug,[b.terug+10,b.terug-10,b.tot,b.terug+100],E);c=o.correct;w=o.wrong;ex=`Betaald − totaal = terug.<br>${steps(b.pay,b.tot,'-')}`;}
+  b.terug=b.terug;const vis=v===3?bonHTML({...b,terug:0}).replace(/<div><span>terug<\/span><span>0,00<\/span><\/div>/,'<div><span>terug</span><span>?</span></div>'):bonHTML(b);
+  return MC({prompt:`Lees de kassabon. ${q}`,visual:vis,correct:c,wrong:w,explain:ex});}
+function g15c(){const it=pick(Object.keys(PRIJS));const price=prijs(it);const pay=[100,200,500,1000,2000,5000].find(p=>p>price);const ans=pay-price;const good=Math.random()<.5;
+  const shown=good?ans:ans+pick([10,-10,100,20,-20]);if(shown<=0)return g15c();
+  const q=JF(good,`<span style="font-size:1.1rem">De prijs is ${E(price)}. Ik betaal met ${E(pay)}.<br>Ik krijg ${E(shown)} terug.</span>`,`${steps(pay,price,'-')}<br>Ik krijg ${E(ans)} terug.`);q.prompt='Reken na. Klopt dit?';return q;}
+/* =================== LES 16: vraagstukken =================== */
+function g16(){const T=[
+  ()=>{const L=pick([250,300,320,240,180,200]),x=pick([50,80,60,75,120,45]);return ['-',L,x,`Een plank is ${K(L)} m lang. Papa zaagt er ${K(x)} m af. Hoe lang is de plank nu?`,v=>K(v)+' m',v=>`De plank is nu ${K(v)} m lang.`];},
+  ()=>{const a=pick([450,550,650,850,520,380]),b=pick([350,750,480,620,250,500]);return ['+',a,b,`Li wandelt ${K(a)} km op zaterdag en ${K(b)} km op zondag. Hoeveel km wandelt ze in totaal?`,v=>K(v)+' km',v=>`Li wandelt in totaal ${K(v)} km.`];},
+  ()=>{const p=prijs('ijsje');return ['-',1000,p,`Sara heeft € 10. Ze koopt een ijsje van ${E(p)}. Hoeveel geld heeft ze nog over?`,E,v=>`Sara heeft nog ${E(v)} over.`];},
+  ()=>{const a=pick([150,100,200,250]),b=pick([50,75,100,150,25]);return ['+',a,b,`Papa mengt ${K(a)} liter appelsap met ${K(b)} liter kersensap. Hoeveel liter sap heeft hij nu?`,v=>K(v)+' l',v=>`Hij heeft nu ${K(v)} liter sap.`];},
+  ()=>{const a=rnd(128,148),b=pick([5,8,12,15,6,10]);return ['+',a,b,`Jonas is ${K(a)} m groot. Zijn zus is ${K(b)} m groter. Hoe groot is zijn zus?`,v=>K(v)+' m',v=>`Zijn zus is ${K(v)} m groot.`];},
+  ()=>{const a=pick([150,100,50]),b=pick([20,25,35,30,15].filter(x=>x<a));return ['-',a,b,`Een fles bevat ${K(a)} liter water. Mila drinkt ${K(b)} liter. Hoeveel liter water zit er nog in de fles?`,v=>K(v)+' l',v=>`Er zit nog ${K(v)} liter water in de fles.`];},
+  ()=>{const a=prijs('broek'),b=prijs('trui');if(b>=a)return ['-',a+1000,b,`Een broek kost ${E(a+1000)}. Een trui kost ${E(b)}. Hoeveel euro is de broek duurder dan de trui?`,E,v=>`De broek is ${E(v)} duurder.`];return ['-',a,b,`Een broek kost ${E(a)}. Een trui kost ${E(b)}. Hoeveel euro is de broek duurder dan de trui?`,E,v=>`De broek is ${E(v)} duurder.`];},
+  ()=>{const a=prijs('strip'),b=prijs('pen');return ['+',a,b,`Emma koopt een strip van ${E(a)} en een pen van ${E(b)}. Hoeveel betaalt ze?`,E,v=>`Emma betaalt ${E(v)}.`];},
+  ()=>{const a=pick([300,500,250,400]),b=pick([75,125,150,175,80,120]);return ['-',a,b,`Een rol touw is ${K(a)} m lang. Mama knipt er ${K(b)} m af. Hoeveel meter touw blijft er over?`,v=>K(v)+' m',v=>`Er blijft ${K(v)} m touw over.`];}];
+  const [op,a,b,txt,fmt,zin]=pick(T)();const c=op==='+'?a+b:a-b;const wrongOp=op==='+'?Math.abs(a-b):a+b;
+  return MC({prompt:txt,...hOpts(c,[c+10,c-10,c+100,wrongOp,c+1],fmt),explain:`Welke bewerking? <b>${op==='+'?'+ (samen, meer)':'− (af, over, verschil)'}</b><br>${steps(a,b,op)}<br>${zin(c)}`});}
+function g16b(){const v=rnd(0,2);let txt,ex,c,fmt;
+  if(v===0){const a=prijs('brood'),b=prijs('kaas');const t=a+b,pay=1000;c=pay-t;fmt=E;txt=`Mama koopt een brood van ${E(a)} en kaas van ${E(b)}. Ze betaalt met een briefje van € 10. Hoeveel geld krijgt ze terug?`;ex=`Stap 1: ${K(a)} + ${K(b)} = ${K(t)}<br>Stap 2: 10 − ${K(t)} = ${K(c)}<br>Ze krijgt <b>${E(c)}</b> terug.`;}
+  else if(v===1){const a=rnd(220,290),b=pick([10,20,30,15,25]);const l=a-b;c=a+l;fmt=x=>K(x)+' m';txt=`Tim springt ${K(a)} m ver. Lisa springt ${K(b)} m minder ver. Hoe ver springen ze samen?`;ex=`Stap 1: Lisa: ${K(a)} − ${K(b)} = ${K(l)}<br>Stap 2: ${K(a)} + ${K(l)} = <b>${K(c)} m</b>`;}
+  else{const a=pick([560,450,620,380,500]),g=pick([250,500,200,300]),p=prijs('strip');if(p>=a+g)return g16b();c=a+g-p;fmt=E;txt=`Sam heeft ${E(a)}. Hij krijgt ${E(g)} van oma. Hij koopt een strip van ${E(p)}. Hoeveel geld heeft hij nog?`;ex=`Stap 1: ${K(a)} + ${K(g)} = ${K(a+g)}<br>Stap 2: ${K(a+g)} − ${K(p)} = <b>${E(c)}</b>`;}
+  return MC({prompt:`<span class="star">★</span> Twee bewerkingen! ${txt}`,...hOpts(c,[c+10,c-10,c+100,c>100?c-100:c+5],fmt),explain:ex});}
+/* ---------- lessen ---------- */
+const LESSONS=[
+ {g:'Getallenkennis',id:'1',t:'Tienden',s:'decimale breuk ↔ kommagetal',gens:[g1a,g1a,g1b,g1c,g1c,g1d,g1e,g1f,g1g],
+  u:`Verdeel 1 geheel in 10 gelijke delen. Elk deel is 1 tiende: ${F(1,10)} = 0,1 = 1 t.<br>De komma staat tussen de gehelen en de tienden. 1,4 → 1 geheel 4 tienden.<br>10 tienden = 1 geheel. Zijn er geen gehelen? Schrijf dan een 0: 0,7.`},
+ {id:'2',t:'Honderdsten',s:'0,01 – lezen en noteren',gens:[g2a,g2b,g2b,g2c,g2d,g2e,g2f,g2g],
+  u:`Verdeel 1 geheel in 100 gelijke delen. Elk deel is 1 honderdste: ${F(1,100)} = 0,01 = 1 h.<br>10 h = 1 t &nbsp; 100 h = 1 geheel.<br>Na de komma: eerst de tienden, dan de honderdsten. ${F(23,100)} = 0,23 = 2 t 3 h.<br><b>Let op:</b> 0,07 = 7 h maar 0,7 = 7 t.`},
+ {id:'3',t:'Splitsen en samenstellen',s:'T, E, t en h',gens:[g3a,g3b,g3b,g3c,g3d,g3e,g3f],
+  u:`Splitsen volgens de plaatswaarde: 34,27 = 3 T + 4 E + 2 t + 7 h = 30 + 4 + 0,2 + 0,07.<br>Samenstellen: zet elk cijfer op zijn plaats. Ontbreekt er een rang? Schrijf dan een 0: 5 E + 8 h = 5,08.`},
+ {id:'4',t:'Tellen en de getallenas',s:'doortellen, terugtellen, aflezen',gens:[g4a,g4a,g4b,g4b,g4c,g4c,g4d,g4e],
+  u:`Tellen in tienden (+ 0,1): 0,7 0,8 0,9 <b>1</b> 1,1 → na 0,9 komt 1, niet 0,10!<br>Tellen in honderdsten (+ 0,01): 0,07 0,08 0,09 <b>0,1</b> 0,11.<br>Op de getallenas: tel eerst hoe groot één stapje is.`},
+ {id:'5',t:'Vergelijken en ordenen',s:'&lt; = &gt; en rangschikken',gens:[g5a,g5a,g5b,g5c,g5c,g5d,g5e,g5f],
+  u:`Stap 1: vergelijk de gehelen. Stap 2: gelijk? Vergelijk de tienden. Stap 3: gelijk? Vergelijk de honderdsten.<br>Tip: maak de getallen even lang. Een 0 achteraan verandert niets: 0,5 = 0,50.<br><b>Meer cijfers na de komma is niet altijd groter!</b> 3,6 &gt; 3,58`},
+ {id:'6',t:'Geld: euro en cent',s:'bedragen als kommagetal',gens:[g6a,g6a,g6b,g6c,g6d,g6e,g6f,g6g],
+  u:`1 euro = 100 cent. Vóór de komma staan de euro, na de komma de cent.<br>Na de komma staan bij geld altijd <b>twee</b> cijfers.<br>7 euro 45 cent = € 7,45 &nbsp; € 0,05 = 5 cent &nbsp; € 2,50 = 2 euro 50 cent`},
+ {id:'H1',t:'Herhaling getallenkennis en geld',s:'lessen 1 tot 6',herh:['1','2','3','4','5','6'],
+  u:'Oefeningen uit de lessen 1 tot 6 door elkaar. Twijfel je? Kijk dan in de uitleg van die les.'},
+ {g:'Meten',id:'7',t:'Lengte met een komma',s:'km, m, dm, cm, mm',gens:[()=>convMC('lengte','klein'),()=>convMC('lengte','klein'),()=>convMC('lengte','groot'),()=>convCtx('lengte'),()=>convCtx('lengte'),()=>unitMC('lengte'),()=>convCmp('lengte'),()=>schat('lengte'),()=>convOrder('lengte')],
+  u:`Het kommagetal hoort bij de maateenheid vóór de komma.<br>Stap 1: zet het cijfer vóór de komma in de kolom van die maateenheid.<br>Stap 2: zet de cijfers na de komma in de kolommen rechts ervan.<br>Stap 3: lees af bij de gevraagde maateenheid. Vul lege kolommen aan met 0.${convTable('lengte',1350,'m','cm')}1,35 m = 135 cm`},
+ {id:'8',t:'Inhoud en gewicht met een komma',s:'l, dl, cl, ml – kg, g',gens:[()=>convMC('inhoud'),()=>convMC('inhoud'),()=>convMC('gewicht'),()=>convMC('gewicht'),g8etiket,g8etiket,()=>convCtx(pick(['inhoud','gewicht'])),()=>unitMC(pick(['inhoud','gewicht'])),()=>convCmp(pick(['inhoud','gewicht'])),()=>schat(pick(['inhoud','gewicht'])),g8samen],
+  u:`Werk zoals bij lengte: het cijfer vóór de komma hoort bij de maateenheid.${convTable('inhoud',1500,'l','cl')}1,5 l = 15 dl = 150 cl${convTable('gewicht',250,'g','kg')}250 g = 0,25 kg`},
+ {id:'H2',t:'Herhaling meten',s:'lessen 7 en 8',herh:['7','8'],u:'Lengte, inhoud en gewicht door elkaar. Gebruik de tabel!'},
+ {g:'Bewerkingen',id:'9',t:'Optellen tot op 1 tiende',s:'0,1',gens:[gFill('+','t'),gOp('+','t','simple'),gOp('+','t','cross'),gOp('+','t','cross'),gOp('+','t','big'),gMissing('+','t'),gCheck('+','t')],
+  u:`Laat het eerste getal staan. Splits het tweede getal: eerst de gehelen, dan de tienden.<br>Ga je over een geheel? Vul eerst aan tot het geheel.<div class="steps">2,7 + 0,5 = 2,7 + 0,3 + 0,2<br><span class="ind">= 3 + 0,2</span><br><span class="ind">= 3,2</span></div>Denk in tienden: 0,3 + 0,4 → 3 t + 4 t = 7 t = 0,7`},
+ {id:'10',t:'Optellen tot op 1 honderdste',s:'0,01',gens:[gFill('+','h'),gOp('+','h','simple'),gOp('+','h','cross'),gOp('+','h','cross'),gOp('+','h','big'),gMissing('+','h'),gCheck('+','h')],
+  u:`Splits het tweede getal in gehelen, tienden en honderdsten. Tel stap voor stap op.<br>Ga je over een tiende of een geheel? Vul eerst aan.<div class="steps">4,56 + 0,08 = 4,56 + 0,04 + 0,04<br><span class="ind">= 4,6 + 0,04</span><br><span class="ind">= 4,64</span></div>`},
+ {id:'11',t:'Aftrekken tot op 1 tiende',s:'0,1',gens:[gFill('-','t'),gOp('-','t','simple'),gOp('-','t','cross'),gOp('-','t','cross'),gOp('-','t','big'),gMissing('-','t'),gCheck('-','t'),gSign],
+  u:`Laat het eerste getal staan. Splits het tweede getal: eerst de gehelen, dan de tienden.<br>Ga je onder een geheel? Trek eerst af tot het geheel.<div class="steps">4,2 − 0,5 = 4,2 − 0,2 − 0,3<br><span class="ind">= 4 − 0,3</span><br><span class="ind">= 3,7</span></div>`},
+ {id:'12',t:'Aftrekken tot op 1 honderdste',s:'0,01',gens:[gFill('-','h'),gOp('-','h','simple'),gOp('-','h','cross'),gOp('-','h','cross'),gOp('-','h','big'),gMissing('-','h'),gCheck('-','h')],
+  u:`Splits het tweede getal in gehelen, tienden en honderdsten. Trek stap voor stap af.<br>Ga je onder een tiende of een geheel? Trek eerst af tot dat getal.<br>1 − 0,05 = 0,95 (100 h − 5 h = 95 h)<div class="steps">3,52 − 0,08 = 3,52 − 0,02 − 0,06<br><span class="ind">= 3,5 − 0,06</span><br><span class="ind">= 3,44</span></div>`},
+ {id:'13',t:'Vermenigvuldigen',s:'kommagetal × natuurlijk getal',gens:[g13a,g13a,g13a,g13b,g13c,g13d,g13d],
+  u:`Een kommagetal vermenigvuldigen met een natuurlijk getal is herhaald optellen.<br>3 × 0,4 = 0,4 + 0,4 + 0,4 = 1,2<br>Denk in tienden of honderdsten: 3 × 4 t = 12 t = 1,2 &nbsp; 2 × 15 h = 30 h = 0,3`},
+ {id:'14',t:'Geld: gepast betalen en wisselen',s:'munten en biljetten',gens:[g14a,g14a,g14a,g14b,g14cWrap,g14d],
+  u:`Gepast betalen met zo weinig mogelijk munten en biljetten:<br>Stap 1: neem het grootste biljet of muntstuk dat nog past.<br>Stap 2: tel verder tot je het bedrag hebt.<br>€ 7,85 = € 5 + € 2 + 50 c + 20 c + 10 c + 5 c`},
+ {id:'15',t:'Geld: teruggeven en kassabonnen',s:'wisselgeld berekenen',gens:[g15a,g15a,g15b,g15b,g15c],
+  u:`Ik betaal − ik koop = ik krijg terug.<div class="steps">5 − 2,40 = 5 − 2 − 0,4<br><span class="ind">= 3 − 0,4</span><br><span class="ind">= 2,6</span></div>Ik krijg € 2,60 terug.`},
+ {id:'16',t:'Vraagstukken',s:'+ of − ?',gens:[g16,g16,g16,g16b],
+  u:`<ol><li>Lees het vraagstuk goed.</li><li>Wat weet ik? Wat wordt er gevraagd?</li><li>Welke bewerking? + of − ?</li><li>Reken uit.</li><li>Antwoordzin. Vergeet de maateenheid niet (€, m, l …).</li></ol>`},
+ {id:'H3',t:'Herhaling bewerkingen',s:'lessen 9 tot 16',herh:['9','10','11','12','13','14','15','16'],u:'Optellen, aftrekken, vermenigvuldigen en geld door elkaar. Schrijf je tussenstappen op een kladblad!'},
+];
+LESSONS.forEach(l=>{if(l.herh)l.gens=l.herh.flatMap(id=>LESSONS.find(x=>x.id===id).gens);});
+const ALL={id:'A',t:'Alles door elkaar',s:'oefeningen uit de hele bundel',all:true,gens:LESSONS.filter(l=>!l.herh).flatMap(l=>l.gens),u:'Oefeningen uit alle lessen door elkaar. Lees elke opdracht goed.'};
+
+/* ---------- opslag ---------- */
+const best={get(id){try{return +localStorage.getItem('komma_best_'+id)||0;}catch(e){return 0;}},set(id,v){try{if(v>this.get(id))localStorage.setItem('komma_best_'+id,v);}catch(e){}}};
+
+/* ---------- schermen ---------- */
+let S={};
+function tile(l){return `<button class="tile ${l.herh?'herh':''} ${l.all?'all':''}" data-id="${l.id}"><span class="nr">${l.all?'Alles':l.herh?'Herhaling '+l.id:'Les '+l.id}</span><span class="t">${l.t}</span><span class="s">${l.s}</span><span class="best">${best.get(l.id)?'★ beste score: '+best.get(l.id)+'/10':''}</span></button>`;}
+function home(){S={};let h=`<h1>Oefenen: Kommagetallen</h1><p class="sub">Kies een les. Je krijgt telkens 10 <b>nieuwe</b> oefeningen.</p>`;let open=false;
+  for(const l of LESSONS){if(l.g){if(open)h+='</div>';h+=`<h3 class="grp-t">${l.g}</h3><div class="tiles">`;open=true;}h+=tile(l);}
+  h+='</div><h3 class="grp-t">Alles</h3><div class="tiles">'+tile(ALL)+'</div>';
+  $('#app').innerHTML=h;document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>start(b.dataset.id));window.scrollTo(0,0);}
+function start(id){const L=id==='A'?ALL:LESSONS.find(l=>l.id===id);let seq=[];while(seq.length<10)seq=seq.concat(shuffle(L.gens));
+  S={L,seq:seq.slice(0,10),i:0,score:0};
+  $('#app').innerHTML=`<div class="top"><button class="back" id="back">← Overzicht</button><h2>${L.all?'':L.herh?'Herhaling '+L.id+': ':'Les '+L.id+': '}${L.t}</h2></div>
+<details class="uitleg"><summary>💡 Om te onthouden</summary><div>${L.u}</div></details>
+<div class="progress">${Array.from({length:10},()=>'<span></span>').join('')}</div><div class="card" id="card"></div>`;
+  $('#back').onclick=home;showQ();}
+function showQ(){if(S.i>=10)return end();let q=null;for(let t=0;t<8&&!q;t++){try{q=S.seq[S.i]();}catch(e){console.error(e);q=null;}}
+  S.q=q;S.done=false;document.querySelectorAll('.progress span').forEach((p,j)=>p.classList.toggle('cur',j===S.i));
+  $('#card').innerHTML=`<div class="qnr">Oefening ${S.i+1} van 10</div><div class="prompt">${q.prompt}</div>${q.visual?`<div class="visual">${q.visual}</div>`:''}<div id="ans"></div><div id="fb"></div>`;
+  ({mc:rMC,cmp:rCMP,color:rCOLOR,axis:rAXIS,order:rORDER,match:rMATCH,grid:rGRID,pay:rPAY})[q.kind](q,$('#ans'));}
+const PRAISE=['Super!','Knap gedaan!','Juist!','Goed zo!','Top!','Prima!','Helemaal juist!'];
+function done(ok,msg){if(S.done)return;S.done=true;if(ok)S.score++;const p=document.querySelectorAll('.progress span')[S.i];p.classList.remove('cur');p.classList.add(ok?'ok':'no');
+  $('#fb').innerHTML=(ok?`<div class="fb ok"><b>✔ ${pick(PRAISE)}</b></div>`:`<div class="fb no"><b>Nog niet juist.</b> ${msg||''}<div class="ex"><b>Zo doe je het:</b><br>${S.q.explain}</div></div>`)+
+    `<div class="nextrow"><button class="btn next" id="next">${S.i===9?'Bekijk je score ★':'Volgende ➜'}</button></div>`;
+  $('#next').onclick=()=>{S.i++;showQ();window.scrollTo({top:0,behavior:'smooth'});};if(!ok)$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function end(){best.set(S.L.id,S.score);const st=S.score>=9?3:S.score>=7?2:S.score>=5?1:0;
+  const msg=st===3?'Fantastisch! Jij kent dit heel goed.':st===2?'Goed gewerkt! Nog een reeks om het helemaal te kennen?':st===1?'Je bent goed bezig. Lees de uitleg nog eens en probeer opnieuw.':'Lees eerst “Om te onthouden” en probeer dan opnieuw. Je kan het!';
+  $('#card').innerHTML=`<div class="end"><div class="stars">${[0,1,2].map(i=>`<span class="${i<st?'on':'off'}">★</span>`).join('')}</div><div class="score">${S.score} van de 10 juist</div><p>${msg}</p><button class="btn next" id="again">🔄 Nieuwe reeks</button> <button class="btn ghost" id="home2">← Overzicht</button></div>`;
+  $('#again').onclick=()=>start(S.L.id);$('#home2').onclick=home;}
+
+/* ---------- soorten oefeningen ---------- */
+function rMC(q,A){const wide=q.options.some(o=>o.length>60||o.includes('purse'));A.innerHTML=`<div class="opts ${wide?'one':''}">${q.options.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  const bs=A.querySelectorAll('.opt');bs.forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i,ok=i===q.correct;b.classList.add(ok?'good':'bad');bs[q.correct].classList.add('good');bs.forEach(x=>x.disabled=true);done(ok,q.options[q.correct].includes('purse')?'Het juiste antwoord is groen gekleurd.':`Het juiste antwoord is <b>${q.options[q.correct]}</b>.`);});}
+function rCMP(q,A){A.innerHTML=`<div class="cmpline"><span>${q.left}</span><span class="slot" id="slot">?</span><span>${q.right}</span></div><div class="opts three">${['<','=','>'].map(s=>`<button class="opt sym" data-s="${s}">${SYM[s]}</button>`).join('')}</div>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.done)return;const s=b.dataset.s,ok=s===q.ans;const sl=$('#slot');sl.innerHTML=SYM[s];sl.classList.add(ok?'good':'bad');b.classList.add(ok?'good':'bad');
+    A.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.s===q.ans)x.classList.add('good');});done(ok,`Het juiste teken is ${SYM[q.ans]}.`);});}
+function rCOLOR(q,A){A.innerHTML=`<div class="center">${strook(q.d,0,{click:true})}</div><div class="center"><button class="btn" id="chk">Klaar ✔</button></div>`;
+  A.querySelectorAll('.seg').forEach(s=>s.onclick=()=>{if(!S.done)s.classList.toggle('on');});
+  $('#chk').onclick=()=>{if(S.done)return;const c=A.querySelectorAll('.seg.on').length,ok=c===q.n;$('#chk').disabled=true;done(ok,`Je kleurde ${c} ${c===1?'deel':'delen'}. Je moest er ${q.n} kleuren.`);};}
+function rAXIS(q,A){A.innerHTML=`<div class="center">${q.svg}</div><p class="hint">Tik op het juiste streepje.</p>`;
+  A.querySelectorAll('.tick').forEach(t=>t.onclick=()=>{if(S.done)return;const i=+t.dataset.i,ok=i===q.k;t.classList.add(ok?'good':'bad');A.querySelector(`.tick[data-i="${q.k}"]`).classList.add('good');done(ok,`Je tikte op ${q.lab(i)}.`);});}
+function rORDER(q,A){const n=q.items.length,its=shuffle(q.items.map((it,i)=>({...it,i})));
+  A.innerHTML=`<div class="pool">${its.map(it=>`<button class="cardb" data-i="${it.i}">${it.h}</button>`).join('')}</div><div class="slots">${q.items.map((_,j)=>`<span class="oslot" data-j="${j}"></span>${j<n-1?`<span class="sgn">${q.desc?'&gt;':'&lt;'}</span>`:''}`).join('')}</div>
+  <p class="hint">Tik de getallen in de juiste volgorde aan. Tik op een vakje om het weer leeg te maken.</p><div class="center"><button class="btn" id="chk" disabled>Controleer ✔</button></div>`;
+  let seq=[];const upd=()=>{A.querySelectorAll('.oslot').forEach((s,j)=>s.innerHTML=seq[j]!=null?q.items[seq[j]].h:'');A.querySelectorAll('.pool .cardb').forEach(b=>b.classList.toggle('hidden',seq.includes(+b.dataset.i)));$('#chk').disabled=seq.length<n||S.done;};
+  A.querySelectorAll('.pool .cardb').forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i;if(!seq.includes(i)&&seq.length<n){seq.push(i);upd();}});
+  A.querySelectorAll('.oslot').forEach(s=>s.onclick=()=>{if(S.done)return;const j=+s.dataset.j;if(seq[j]!=null){seq.splice(j,1);upd();}});
+  $('#chk').onclick=()=>{if(S.done)return;const right=q.items.map((x,i)=>i).sort((a,b)=>q.desc?q.items[b].v-q.items[a].v:q.items[a].v-q.items[b].v);let ok=true;
+    A.querySelectorAll('.oslot').forEach((s,j)=>{const g=Math.abs(q.items[seq[j]].v-q.items[right[j]].v)<1e-9;if(!g)ok=false;s.classList.add(g?'good':'bad');});$('#chk').disabled=true;
+    done(ok,`De juiste volgorde is: ${right.map(i=>q.items[i].h.replace(/<br>/g,' ')).join(q.desc?' &gt; ':' &lt; ')}`);};}
+function rMATCH(q,A){const n=q.pairs.length,R=shuffle([...Array(n).keys()]);
+  A.innerHTML=`<div class="match"><div class="col">${q.pairs.map((p,i)=>`<button class="cardb" data-s="l" data-i="${i}">${p[0]}</button>`).join('')}</div><div class="col">${R.map(i=>`<button class="cardb" data-s="r" data-i="${i}">${q.pairs[i][1]}</button>`).join('')}</div></div><p class="hint">Tik links een kaartje aan en dan het passende kaartje rechts.</p>`;
+  let sel=null,fout=0,klaar=0;A.querySelectorAll('.cardb').forEach(b=>b.onclick=()=>{if(S.done||b.classList.contains('good'))return;
+    if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');return;}
+    if(sel.dataset.i===b.dataset.i){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('good');});klaar++;sel=null;if(klaar===n)done(fout===0,`Je maakte ${fout} ${fout===1?'fout':'fouten'} bij het verbinden. Probeer de volgende keer foutloos te verbinden!`);}
+    else{fout++;const a=sel,c=b;[a,c].forEach(x=>x.classList.add('bad'));setTimeout(()=>[a,c].forEach(x=>x.classList.remove('bad','sel')),600);sel=null;}});}
+function rGRID(q,A){A.innerHTML=`<div class="center"><div class="hgrid">${Array.from({length:100},(_,i)=>`<span data-i="${i}"></span>`).join('')}</div></div><p class="hint">Tik op een vakje: alle vakjes tot daar worden gekleurd.</p>
+  <div class="center"><b id="cnt">0 vakjes gekleurd</b><br><button class="btn ghost" id="clr">Wissen</button><button class="btn" id="chk">Klaar ✔</button></div>`;
+  let c=0;const cells=A.querySelectorAll('.hgrid span');const upd=()=>{cells.forEach((s,i)=>s.classList.toggle('on',i<c));$('#cnt').textContent=c+(c===1?' vakje':' vakjes')+' gekleurd';};
+  cells.forEach(s=>s.onclick=()=>{if(S.done)return;const i=+s.dataset.i;c=(c===i+1)?i:i+1;upd();});$('#clr').onclick=()=>{if(!S.done){c=0;upd();}};
+  $('#chk').onclick=()=>{if(S.done)return;$('#chk').disabled=true;done(c===q.count,`Je kleurde ${c} vakjes. Het moesten er ${q.count} zijn.`);};}
+function rPAY(q,A){A.innerHTML=`<p class="hint">Tik op munten en biljetten om ze in je portemonnee te leggen. Tik in je portemonnee op iets om het terug te nemen.</p>
+  <div class="palette">${DEN.map(d=>`<button class="mbtn" data-v="${d}">${moneyHTML(d)}</button>`).join('')}</div><div class="traylbl">Mijn portemonnee:</div><div class="tray" id="tray"></div><div class="center"><button class="btn" id="chk" disabled>Betaal ✔</button></div>`;
+  let sel=[];const upd=()=>{const t=$('#tray');t.innerHTML=sel.length?sel.map((d,i)=>`<button class="mbtn" data-j="${i}">${moneyHTML(d)}</button>`).join(''):'<span class="hint">nog leeg</span>';
+    t.querySelectorAll('.mbtn').forEach(b=>b.onclick=()=>{if(S.done)return;sel.splice(+b.dataset.j,1);upd();});$('#chk').disabled=!sel.length||S.done;};upd();
+  A.querySelectorAll('.palette .mbtn').forEach(b=>b.onclick=()=>{if(S.done||sel.length>=20)return;sel.push(+b.dataset.v);sel.sort((a,b)=>b-a);upd();});
+  $('#chk').onclick=()=>{if(S.done)return;const tot=sum(sel);const g=greedy(q.amount);const okAmt=tot===q.amount;const ok=okAmt&&(!q.minimal||sel.length<=g.length);$('#chk').disabled=true;
+    done(ok,okAmt?`Het bedrag klopt, maar het kan met minder: ${g.length} stuks in plaats van ${sel.length}.`:`Je legde ${E(tot)}. Je moest ${E(q.amount)} betalen.`);};}
+
+home();
+
+</script>
+</body>
+</html>
